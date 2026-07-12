@@ -5,7 +5,7 @@
           currentPage='clientes',
           content=~{::main-content},
           extraHead=~{},
-          extraScripts=~{::scripts})}">
+          extraScripts=~{})}">
 <head><title>Clientes</title></head>
 <body>
 <th:block th:fragment="main-content">
@@ -133,7 +133,7 @@
                     </thead>
                     <tbody>
                         <tr th:each="c : ${clientes}"
-                            th:data-nombre="${#strings.toLowerCase((c.nombre ?: '') + ' ' + (c.apellido ?: ''))}"
+                            th:data-nombre="${c.nombreCompleto != null ? #strings.toLowerCase(c.nombreCompleto) : ''}"
                             th:data-doc="${c.numeroDocumento != null ? #strings.toLowerCase(c.numeroDocumento) : ''}"
                             th:data-tipo="${c.tipoDocumento}"
                             th:data-edad="${c.mayorDeEdad ? 'mayor' : 'menor'}">
@@ -141,15 +141,15 @@
                             <td class="ps-4">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="user-avatar-sm"
-                                        th:style="${'background:' + (c.mayorDeEdad ? '#0d6efd' : '#dc3545')}">
+                                         th:style="${'background:' + (c.mayorDeEdad ? '#0d6efd' : '#dc3545')}">
                                         <span th:text="${c.nombre != null && !#strings.isEmpty(c.nombre) ? #strings.substring(c.nombre,0,1).toUpperCase() : 'C'}">
                                         </span>
                                     </div>
                                     <div>
                                         <div class="fw-semibold"
-                                            th:text="${(c.nombre ?: '') + ' ' + (c.apellido ?: '')}"></div>
+                                             th:text="${c.nombreCompleto}"></div>
                                         <small class="text-muted"
-                                            th:text="${c.correo ?: '—'}"></small>
+                                               th:text="${c.correo ?: '—'}"></small>
                                     </div>
                                 </div>
                             </td>

@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class OrdenCompraRequestDTO {
-    
+
     private Long proveedorId;
     private LocalDate fechaEntregaEstimada;
     private String observaciones;

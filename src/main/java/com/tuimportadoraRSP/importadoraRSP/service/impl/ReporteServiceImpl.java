@@ -1,9 +1,9 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.DashboardDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1;
-import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra1.EstadoOrden;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente;
+import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra.EstadoOrden;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
 import com.tuimportadoraRSP.importadoraRSP.repository.*;
 import com.tuimportadoraRSP.importadoraRSP.service.ReporteService;
 import lombok.*;
@@ -117,7 +117,7 @@ public class ReporteServiceImpl implements ReporteService {
 
         List<ReporteClienteItemDTO> itemsSinPct = rows.stream()
                 .map(row -> {
-                    Cliente1 c = (Cliente1) row[0];
+                    Cliente c = (Cliente) row[0];
                     return ReporteClienteItemDTO.builder()
                             .clienteId(c.getId())
                             .nombreCompleto(c.getNombre() + " " + c.getApellido())
@@ -164,15 +164,15 @@ public class ReporteServiceImpl implements ReporteService {
         List<ReporteProductoItemDTO> itemsSinPct = productoRepository
                 .findProductosMasVendidosPorMes(mes, anio).stream()
                 .map(row -> {
-                    Producto1 p = (Producto1) row[0];
+                    Producto p = (Producto) row[0];
                     return ReporteProductoItemDTO.builder()
                             .productoId(p.getId())
                             .nombre(p.getNombre())
                             .marca(p.getMarca())
                             .imagen(p.getImagen())
                             .categoria(p.getCategoria().getNombre())
-                            //.cantidad(p.getCantidad())
-                            //.unidadMedida(p.getUnidadMedida())
+                            .cantidad(p.getCantidad())
+                            .unidadMedida(p.getUnidadMedida())
                             .unidadesVendidas(toLong(row[1]))
                             .ingresos(toBigDecimal(row, 2))
                             .stockActual(p.getStock())

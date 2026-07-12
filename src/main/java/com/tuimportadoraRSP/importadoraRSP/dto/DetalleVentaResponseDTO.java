@@ -13,14 +13,14 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class DetalleVentaResponseDTO {
-    
+
     private Long id;
     private String productoNombre;
     private String productoCodigo;
     private String productoMarca;
-    
-
-
+    /** Volumen/cantidad del producto (ej: 750). Distinto de la cantidad de unidades vendidas. */
+    private Double productoCantidad;
+    private String productoUnidad;
     private Integer cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal descuentoPorcentaje;

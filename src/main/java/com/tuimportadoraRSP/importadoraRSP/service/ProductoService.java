@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.ProductoRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ProductoResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
 
 public interface ProductoService {
 
@@ -26,14 +26,10 @@ public interface ProductoService {
 
     void desactivar(Long id);
 
-    /**
-     * 🔄 CORREGIDO: Se renombró el método para mantener la consistencia con el
-     * campo 'imagen' de la entidad Producto.
-     */
     void actualizarImagen(Long id, String ruta);
 
     // Usado internamente por VentaService y OrdenCompraService
-    Producto1 obtenerEntidad(Long id);
+    Producto obtenerEntidad(Long id);
 
-    ProductoResponseDTO toDTO(Producto1 producto);
+    ProductoResponseDTO toDTO(Producto producto);
 }

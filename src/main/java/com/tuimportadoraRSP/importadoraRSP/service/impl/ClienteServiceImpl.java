@@ -1,8 +1,10 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import com.tuimportadoraRSP.importadoraRSP.dto.ClienteRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ClienteResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente;
 import com.tuimportadoraRSP.importadoraRSP.repository.ClienteRepository;
 import com.tuimportadoraRSP.importadoraRSP.service.ClienteService;
 import lombok.RequiredArgsConstructor;
@@ -28,14 +30,14 @@ public class ClienteServiceImpl implements ClienteService {
     @Transactional(readOnly = true)
     public ClienteResponseDTO buscarPorId(Long id) {
         return toDTO(clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con id: " + id)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public ClienteResponseDTO buscarPorDocumento(String numeroDocumento) {
         return toDTO(clienteRepository.findByNumeroDocumento(numeroDocumento)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con documento: " + numeroDocumento)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con documento: " + numeroDocumento)));
     }
 
     @Override
@@ -50,9 +52,9 @@ public class ClienteServiceImpl implements ClienteService {
     @Transactional
     public ClienteResponseDTO crear(ClienteRequestDTO dto) {
         if (clienteRepository.existsByNumeroDocumento(dto.getNumeroDocumento())) {
-            throw new RuntimeException("Ya existe un cliente con el documento: " + dto.getNumeroDocumento());
+            throw new ReglaDeNegocioException("Ya existe un cliente con el documento: " + dto.getNumeroDocumento());
         }
-        Cliente1 cliente = Cliente1.builder()
+        Cliente cliente = Cliente.builder()
                 .nombre(dto.getNombre())
                 .apellido(dto.getApellido())
                 .tipoDocumento(dto.getTipoDocumento())
@@ -68,8 +70,8 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     @Transactional
     public ClienteResponseDTO actualizar(Long id, ClienteRequestDTO dto) {
-        Cliente1 cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con id: " + id));
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con id: " + id));
         cliente.setNombre(dto.getNombre());
         cliente.setApellido(dto.getApellido());
         cliente.setTipoDocumento(dto.getTipoDocumento());
@@ -82,13 +84,13 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
-    public Cliente1 obtenerEntidad(Long id) {
+    public Cliente obtenerEntidad(Long id) {
         return clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con id: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con id: " + id));
     }
 
     @Override
-    public ClienteResponseDTO toDTO(Cliente1 c) {
+    public ClienteResponseDTO toDTO(Cliente c) {
         return ClienteResponseDTO.builder()
                 .id(c.getId())
                 .nombre(c.getNombre())

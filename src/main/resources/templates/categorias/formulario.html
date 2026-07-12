@@ -18,7 +18,7 @@
                 <h4
                     th:text="${categoria != null and categoria.id != null ? '📝 Editar Categoría' : '🗂️ Nueva Categoría'}">
                 </h4>
-                <p class="text-muted small m-0">Define las agrupaciones oficiales para clasificar los productos en stock.
+                <p class="text-muted small m-0">Define las agrupaciones oficiales para clasificar los licores en stock.
                 </p>
             </div>
             <a th:href="@{/categorias}" class="btn btn-sm btn-outline-secondary">
@@ -47,7 +47,7 @@
                             <div class="input-group">
                                 <span class="input-group-text input-group-text-dark"><i class="bi bi-type"></i></span>
                                 <input type="text" class="form-control form-control-dark" th:field="*{nombre}"
-                                    placeholder="Ej: Juguetes, Piñateria, Accesorios en general..." required />
+                                    placeholder="Ej: Rones, Whiskys, Cervezas Artesanales..." required />
                                 <div class="invalid-feedback">Por favor, escribe un nombre válido para la categoría.
                                 </div>
                             </div>
@@ -59,7 +59,7 @@
                                 <span class="input-group-text input-group-text-dark"><i
                                         class="bi bi-justify-left"></i></span>
                                 <input type="text" class="form-control form-control-dark" th:field="*{descripcion}"
-                                    placeholder="Ej: Tus productos favoritos, siempre al mejor precio." />
+                                    placeholder="Ej: Bebidas destiladas derivadas de la caña de azúcar" />
                             </div>
                         </div>
 

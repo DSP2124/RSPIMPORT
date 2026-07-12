@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class KardexResponseDTO {
-    
+
     private Long id;
     private String tipo;               // "ENTRADA_COMPRA", "SALIDA_VENTA", etc.
     private String productoNombre;

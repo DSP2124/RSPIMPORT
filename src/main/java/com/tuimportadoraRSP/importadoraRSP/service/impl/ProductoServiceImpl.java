@@ -1,5 +1,7 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,10 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.ProductoRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ProductoResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Categoria1;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
+import com.tuimportadoraRSP.importadoraRSP.model.Categoria;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
 import com.tuimportadoraRSP.importadoraRSP.model.Promocion;
-import com.tuimportadoraRSP.importadoraRSP.model.Proveedor1;
+import com.tuimportadoraRSP.importadoraRSP.model.Proveedor;
 import com.tuimportadoraRSP.importadoraRSP.repository.CategoriaRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.ProductoRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.ProveedorRepository;
@@ -46,14 +48,14 @@ public class ProductoServiceImpl implements ProductoService {
     @Transactional(readOnly = true)
     public ProductoResponseDTO buscarPorId(Long id) {
         return toDTO(productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProductoResponseDTO buscarPorCodigo(String codigo) {
         return toDTO(productoRepository.findByCodigo(codigo)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con código: " + codigo)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con código: " + codigo)));
     }
 
     @Override
@@ -81,32 +83,32 @@ public class ProductoServiceImpl implements ProductoService {
     @Transactional
     public ProductoResponseDTO crear(ProductoRequestDTO dto) {
         if (dto.getCodigo() != null && productoRepository.existsByCodigo(dto.getCodigo())) {
-            throw new RuntimeException("Ya existe un producto con el código: " + dto.getCodigo());
+            throw new ReglaDeNegocioException("Ya existe un producto con el código: " + dto.getCodigo());
         }
-        Categoria1 categoria = categoriaRepository.findById(dto.getCategoriaId())
-                .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
-        Proveedor1 proveedor = proveedorRepository.findById(dto.getProveedorId())
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
+        Categoria categoria = categoriaRepository.findById(dto.getCategoriaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+        Proveedor proveedor = proveedorRepository.findById(dto.getProveedorId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado"));
 
         String imagenRuta = null;
         if (dto.getImagenFile() != null && !dto.getImagenFile().isEmpty()) {
             imagenRuta = imagenService.guardarImagenProducto(categoria.getNombre(), dto.getImagenFile());
         }
 
-        Producto1 producto = Producto1.builder()
+        Producto producto = Producto.builder()
                 .nombre(dto.getNombre())
                 .codigo(dto.getCodigo())
                 .descripcion(dto.getDescripcion())
                 .marca(dto.getMarca())
                 .paisOrigen(dto.getPaisOrigen())
-                //.cantidad(dto.getCantidad())
-                //.unidadMedida(dto.getUnidadMedida())
-                
+                .cantidad(dto.getCantidad())
+                .unidadMedida(dto.getUnidadMedida())
+                .gradoAlcohol(dto.getGradoAlcohol())
                 .precioCompra(dto.getPrecioCompra())
                 .precioVenta(dto.getPrecioVenta())
                 .stock(dto.getStock() != null ? dto.getStock() : 0)
                 .stockMinimo(dto.getStockMinimo() != null ? dto.getStockMinimo() : 0)
-                
+                .fechaVencimiento(dto.getFechaVencimiento())
                 .imagen(imagenRuta)
                 .categoria(categoria)
                 .proveedor(proveedor)
@@ -119,24 +121,24 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     @Transactional
     public ProductoResponseDTO actualizar(Long id, ProductoRequestDTO dto) {
-        Producto1 producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
-        Categoria1 categoria = categoriaRepository.findById(dto.getCategoriaId())
-                .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
-        Proveedor1 proveedor = proveedorRepository.findById(dto.getProveedorId())
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id));
+        Categoria categoria = categoriaRepository.findById(dto.getCategoriaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada"));
+        Proveedor proveedor = proveedorRepository.findById(dto.getProveedorId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado"));
 
         producto.setNombre(dto.getNombre());
         producto.setCodigo(dto.getCodigo());
         producto.setDescripcion(dto.getDescripcion());
         producto.setMarca(dto.getMarca());
         producto.setPaisOrigen(dto.getPaisOrigen());
-        //producto.setCantidad(dto.getCantidad());
-        //producto.setUnidadMedida(dto.getUnidadMedida());
-        
+        producto.setCantidad(dto.getCantidad());
+        producto.setUnidadMedida(dto.getUnidadMedida());
+        producto.setGradoAlcohol(dto.getGradoAlcohol());
         producto.setPrecioCompra(dto.getPrecioCompra());
         producto.setPrecioVenta(dto.getPrecioVenta());
-       
+        producto.setFechaVencimiento(dto.getFechaVencimiento());
 
         if (dto.getImagenFile() != null && !dto.getImagenFile().isEmpty()) {
             if (producto.getImagen() != null) {
@@ -159,29 +161,29 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     @Transactional
     public void desactivar(Long id) {
-        Producto1 producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id));
         producto.setActivo(false);
         productoRepository.save(producto);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Producto1 obtenerEntidad(Long id) {
+    public Producto obtenerEntidad(Long id) {
         return productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ProductoResponseDTO toDTO(Producto1 p) {
+    public ProductoResponseDTO toDTO(Producto p) {
         Optional<Promocion> directa = promocionService.findPromocionActivaDirecta(p.getId());
         Optional<Promocion> volumen = promocionService.findPromocionActivaVolumen(p.getId());
         return toDTOConPromo(p, directa.orElse(null), volumen.orElse(null));
     }
 
     /** Construye el DTO con datos de promoción ya resueltos (evita N+1 en listados). */
-    private ProductoResponseDTO toDTOConPromo(Producto1 p, Promocion directa, Promocion volumen) {
+    private ProductoResponseDTO toDTOConPromo(Producto p, Promocion directa, Promocion volumen) {
         int stockActual = p.getStock() != null ? p.getStock() : 0;
         int stockMin    = p.getStockMinimo() != null ? p.getStockMinimo() : 0;
 
@@ -214,9 +216,9 @@ public class ProductoServiceImpl implements ProductoService {
                 .descripcion(p.getDescripcion())
                 .marca(p.getMarca())
                 .paisOrigen(p.getPaisOrigen())
-                //.cantidad(p.getCantidad())
-                //.unidadMedida(p.getUnidadMedida())
-                
+                .cantidad(p.getCantidad())
+                .unidadMedida(p.getUnidadMedida())
+                .gradoAlcohol(p.getGradoAlcohol())
                 .precioCompra(p.getPrecioCompra())
                 .precioVenta(precioFinal)
                 .precioOriginal(precioOriginal)
@@ -226,7 +228,7 @@ public class ProductoServiceImpl implements ProductoService {
                 .tipoPromocion(tipoPromocion)
                 .stock(stockActual)
                 .stockMinimo(stockMin)
-              
+                .fechaVencimiento(p.getFechaVencimiento())
                 .activo(p.isActivo())
                 .categoriaId(p.getCategoria() != null ? p.getCategoria().getId() : null)
                 .proveedorId(p.getProveedor() != null ? p.getProveedor().getId() : null)
@@ -241,8 +243,8 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     @Transactional
     public void actualizarImagen(Long id, String ruta) {
-        Producto1 p = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+        Producto p = productoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado"));
         p.setImagen(ruta);
         productoRepository.save(p);
     }

@@ -1,5 +1,7 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
@@ -15,27 +17,28 @@ import com.tuimportadoraRSP.importadoraRSP.dto.DetalleVentaResponseDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ItemCarritoDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.VentaRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.VentaResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1;
-import com.tuimportadoraRSP.importadoraRSP.model.DetalleVenta1;
-import com.tuimportadoraRSP.importadoraRSP.model.Kardex2;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente;
+import com.tuimportadoraRSP.importadoraRSP.model.DetalleVenta;
+import com.tuimportadoraRSP.importadoraRSP.model.Kardex;
 import com.tuimportadoraRSP.importadoraRSP.model.Pedido;
 import com.tuimportadoraRSP.importadoraRSP.model.PedidoItem;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
-import com.tuimportadoraRSP.importadoraRSP.model.Usuario1;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1.EstadoVenta;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1.MetodoPago;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1.TipoComprobante;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
+import com.tuimportadoraRSP.importadoraRSP.model.Usuario;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta.EstadoVenta;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta.MetodoPago;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta.TipoComprobante;
 import com.tuimportadoraRSP.importadoraRSP.repository.ClienteRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.KardexRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.ProductoRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.UsuarioRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.VentaRepository;
 import com.tuimportadoraRSP.importadoraRSP.service.VentaService;
+import com.tuimportadoraRSP.importadoraRSP.util.GeneradorCorrelativo;
+import com.tuimportadoraRSP.importadoraRSP.util.TarifasFiscales;
 
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
-@Data
+
 @Service
 @RequiredArgsConstructor
 public class VentaServiceImpl implements VentaService {
@@ -46,44 +49,42 @@ public class VentaServiceImpl implements VentaService {
     private final UsuarioRepository usuarioRepository;
     private final KardexRepository kardexRepository;
 
-    private static final BigDecimal IGV = new BigDecimal("0.18");
-
     @Override
     @Transactional
     public VentaResponseDTO registrar(VentaRequestDTO dto) {
 
         // 1. Vendedor actual desde Spring Security
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Usuario1 vendedor = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Vendedor no encontrado"));
+        Usuario vendedor = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Vendedor no encontrado"));
 
         // 2. Cliente opcional
-        Cliente1 cliente = null;
+        Cliente cliente = null;
         if (dto.getClienteId() != null) {
             cliente = clienteRepository.findById(dto.getClienteId())
-                    .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
 
             // 3. Verificar mayoría de edad
             if (!cliente.esMayorDeEdad()) {
-                throw new RuntimeException(
+                throw new ReglaDeNegocioException(
                     "El cliente " + cliente.getNombre() + " es menor de edad. " +
-                    "No se puede realizar la venta de alcohol."
+                    "No se puede realizar la venta de producto."
                 );
             }
         }
 
         // 4. Construir detalles y validar stock
-        List<DetalleVenta1> detalles = new ArrayList<>();
+        List<DetalleVenta> detalles = new ArrayList<>();
         BigDecimal subtotalVenta = BigDecimal.ZERO;
 
         for (DetalleVentaRequestDTO detalleDTO : dto.getDetalles()) {
-            Producto1 producto = productoRepository.findById(detalleDTO.getProductoId())
-                    .orElseThrow(() -> new RuntimeException(
+            Producto producto = productoRepository.findById(detalleDTO.getProductoId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Producto no encontrado con id: " + detalleDTO.getProductoId()));
 
             // 5. Validar stock disponible
             if (producto.getStock() < detalleDTO.getCantidad()) {
-                throw new RuntimeException(
+                throw new ReglaDeNegocioException(
                     "Stock insuficiente para: " + producto.getNombre() +
                     ". Disponible: " + producto.getStock() +
                     ", solicitado: " + detalleDTO.getCantidad()
@@ -102,7 +103,7 @@ public class VentaServiceImpl implements VentaService {
                     .multiply(factor)
                     .setScale(2, RoundingMode.HALF_UP);
 
-            DetalleVenta1 detalle = DetalleVenta1.builder()
+            DetalleVenta detalle = DetalleVenta.builder()
                     .producto(producto)
                     .cantidad(detalleDTO.getCantidad())
                     .precioUnitario(producto.getPrecioVenta())
@@ -119,7 +120,7 @@ public class VentaServiceImpl implements VentaService {
         }
 
         // 8. Calcular IGV y total
-        BigDecimal igvVenta = subtotalVenta.multiply(IGV).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal igvVenta = subtotalVenta.multiply(TarifasFiscales.IGV_RATE).setScale(2, RoundingMode.HALF_UP);
         BigDecimal totalVenta = subtotalVenta.add(igvVenta).setScale(2, RoundingMode.HALF_UP);
 
         // 9. Generar número de comprobante
@@ -127,7 +128,7 @@ public class VentaServiceImpl implements VentaService {
         String numeroComprobante = generarNumeroComprobante(tipoComprobante);
 
         // 10. Crear venta
-        Venta1 venta = Venta1.builder()
+        Venta venta = Venta.builder()
                 .numeroComprobante(numeroComprobante)
                 .tipoComprobante(tipoComprobante)
                 .fechaHora(LocalDateTime.now())
@@ -142,42 +143,17 @@ public class VentaServiceImpl implements VentaService {
                 .build();
 
         // 11. Asociar detalles — cascade los guarda automáticamente
-        for (DetalleVenta1 detalle : detalles) {
+        for (DetalleVenta detalle : detalles) {
             detalle.setVenta(venta);
             venta.getDetalles().add(detalle);
         }
 
-        Venta1 ventaGuardada = ventaRepository.save(venta);
+        Venta ventaGuardada = ventaRepository.save(venta);
 
         // 12. Registrar en Kardex
-        for (DetalleVenta1 detalle : detalles) {
-            Producto1 producto = detalle.getProducto();
-            kardexRepository.save(Kardex2.builder()
-                    .tipo(Kardex2.TipoMovimiento.SALIDA_VENTA)
-                    .producto(producto)
-                    .cantidad(detalle.getCantidad())
-                    .stockAnterior(producto.getStock() + detalle.getCantidad())
-                    .stockResultante(producto.getStock())
-                    .fechaHora(LocalDateTime.now())
-                    .usuario(vendedor)
-                    .motivo("Venta: " + numeroComprobante)
-                    .venta(ventaGuardada)
-                    .build());
-        }
+        registrarSalidasKardex(detalles, vendedor, ventaGuardada, "Venta: " + numeroComprobante);
 
         return toDTO(ventaGuardada);
-    }
-
-    @Override
-    @Transactional
-    public VentaResponseDTO registrarDesdeCarrito(List<ItemCarritoDTO> items, String metodoPago) {
-        return registrarDesdeCarrito(items, metodoPago, null, BigDecimal.ZERO, null, null);
-    }
-
-    @Override
-    @Transactional
-    public VentaResponseDTO registrarDesdeCarrito(List<ItemCarritoDTO> items, String metodoPago, Long clienteId) {
-        return registrarDesdeCarrito(items, metodoPago, clienteId, BigDecimal.ZERO, null, null);
     }
 
     @Override
@@ -186,31 +162,31 @@ public class VentaServiceImpl implements VentaService {
                                                    BigDecimal costoEnvio, String distritoEnvio, String culqiChargeId) {
 
         if (items == null || items.isEmpty()) {
-            throw new RuntimeException("El carrito está vacío");
+            throw new ReglaDeNegocioException("El carrito está vacío");
         }
 
         // Vendedor sistema que representa el canal web
-        Usuario1 vendedor = usuarioRepository.findByUsername("tienda_online")
-                .orElseThrow(() -> new RuntimeException(
+        Usuario vendedor = usuarioRepository.findByUsername("tienda_online")
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                     "Usuario sistema 'tienda_online' no encontrado. " +
                     "Reinicia la aplicación para que sea creado automáticamente."));
 
         // Resolver cliente registrado (puede ser null para compras anónimas)
-        Cliente1 cliente = null;
+        Cliente cliente = null;
         if (clienteId != null) {
             cliente = clienteRepository.findById(clienteId).orElse(null);
         }
 
-        List<DetalleVenta1> detalles = new ArrayList<>();
+        List<DetalleVenta> detalles = new ArrayList<>();
         BigDecimal subtotalVenta = BigDecimal.ZERO;
 
         for (ItemCarritoDTO item : items) {
-            Producto1 producto = productoRepository.findById(item.getProductoId())
-                    .orElseThrow(() -> new RuntimeException(
+            Producto producto = productoRepository.findById(item.getProductoId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Producto no encontrado: " + item.getProductoId()));
 
             if (producto.getStock() < item.getCantidad()) {
-                throw new RuntimeException(
+                throw new ReglaDeNegocioException(
                     "Stock insuficiente para \"" + producto.getNombre() + "\". " +
                     "Disponible: " + producto.getStock() +
                     ", solicitado: " + item.getCantidad());
@@ -228,7 +204,7 @@ public class VentaServiceImpl implements VentaService {
                            .multiply(BigDecimal.valueOf(100))
                     : BigDecimal.ZERO;
 
-            detalles.add(DetalleVenta1.builder()
+            detalles.add(DetalleVenta.builder()
                     .producto(producto)
                     .cantidad(item.getCantidad())
                     .precioUnitario(item.getPrecioUnitario())
@@ -244,7 +220,7 @@ public class VentaServiceImpl implements VentaService {
         }
 
         BigDecimal envio       = (costoEnvio != null) ? costoEnvio : BigDecimal.ZERO;
-        BigDecimal igvVenta    = subtotalVenta.multiply(IGV).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal igvVenta    = subtotalVenta.multiply(TarifasFiscales.IGV_RATE).setScale(2, RoundingMode.HALF_UP);
         BigDecimal totalVenta  = subtotalVenta.add(igvVenta).add(envio).setScale(2, RoundingMode.HALF_UP);
         String     comprobante = generarNumeroComprobante(TipoComprobante.TICKET);
 
@@ -265,7 +241,7 @@ public class VentaServiceImpl implements VentaService {
                 + (distritoEnvio != null && !distritoEnvio.isBlank() ? " | Envío: " + distritoEnvio : "")
                 + (culqiChargeId != null && !culqiChargeId.isBlank() ? " | Culqi: " + culqiChargeId : "");
 
-        Venta1 venta = Venta1.builder()
+        Venta venta = Venta.builder()
                 .numeroComprobante(comprobante)
                 .tipoComprobante(TipoComprobante.TICKET)
                 .fechaHora(LocalDateTime.now())
@@ -282,28 +258,15 @@ public class VentaServiceImpl implements VentaService {
                 .observaciones(obs)
                 .build();
 
-        for (DetalleVenta1 d : detalles) {
+        for (DetalleVenta d : detalles) {
             d.setVenta(venta);
             venta.getDetalles().add(d);
         }
 
-        Venta1 ventaGuardada = ventaRepository.save(venta);
+        Venta ventaGuardada = ventaRepository.save(venta);
 
         // Registrar salidas en Kardex
-        for (DetalleVenta1 d : detalles) {
-            Producto1 p = d.getProducto();
-            kardexRepository.save(Kardex2.builder()
-                    .tipo(Kardex2.TipoMovimiento.SALIDA_VENTA)
-                    .producto(p)
-                    .cantidad(d.getCantidad())
-                    .stockAnterior(p.getStock() + d.getCantidad())
-                    .stockResultante(p.getStock())
-                    .fechaHora(LocalDateTime.now())
-                    .usuario(vendedor)
-                    .motivo("Venta web: " + comprobante)
-                    .venta(ventaGuardada)
-                    .build());
-        }
+        registrarSalidasKardex(detalles, vendedor, ventaGuardada, "Venta web: " + comprobante);
 
         return toDTO(ventaGuardada);
     }
@@ -311,15 +274,15 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public VentaResponseDTO crearDesdePedido(Pedido pedido) {
-        Usuario1 vendedor = usuarioRepository.findByUsername("tienda_online")
-                .orElseThrow(() -> new RuntimeException(
+        Usuario vendedor = usuarioRepository.findByUsername("tienda_online")
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                     "Usuario sistema 'tienda_online' no encontrado."));
 
-        List<DetalleVenta1> detalles = new ArrayList<>();
+        List<DetalleVenta> detalles = new ArrayList<>();
 
         for (PedidoItem item : pedido.getItems()) {
             if (item.getProductoId() == null) continue;
-            Producto1 producto = productoRepository.findById(item.getProductoId()).orElse(null);
+            Producto producto = productoRepository.findById(item.getProductoId()).orElse(null);
             if (producto == null) continue;
 
             // PedidoItem.descuento es monetario → convertir a porcentaje para DetalleVenta
@@ -334,7 +297,7 @@ public class VentaServiceImpl implements VentaService {
                         .multiply(BigDecimal.valueOf(100));
             }
 
-            detalles.add(DetalleVenta1.builder()
+            detalles.add(DetalleVenta.builder()
                     .producto(producto)
                     .cantidad(item.getCantidad())
                     .precioUnitario(item.getPrecioUnitario())
@@ -373,12 +336,12 @@ public class VentaServiceImpl implements VentaService {
 
         // Asociar la venta al cliente registrado cuando el pedido proviene de una cuenta web.
         // Esto es clave para que `/mi-cuenta/pedidos` (que consulta por clienteId) funcione.
-        Cliente1 clienteAsociado = null;
+        Cliente clienteAsociado = null;
         if (pedido.getClienteWeb() != null) {
             clienteAsociado = pedido.getClienteWeb().getCliente();
         }
 
-        Venta1 venta = Venta1.builder()
+        Venta venta = Venta.builder()
                 .numeroComprobante(comprobante)
                 .tipoComprobante(tc)
                 .fechaHora(pedido.getPagadoEn() != null ? pedido.getPagadoEn() : LocalDateTime.now())
@@ -395,28 +358,16 @@ public class VentaServiceImpl implements VentaService {
                 .observaciones(obs)
                 .build();
 
-        for (DetalleVenta1 d : detalles) {
+        for (DetalleVenta d : detalles) {
             d.setVenta(venta);
             venta.getDetalles().add(d);
         }
 
-        Venta1 ventaGuardada = ventaRepository.save(venta);
+        Venta ventaGuardada = ventaRepository.save(venta);
 
         // Kardex: el stock ya fue decrementado por PedidoService → reconstruir stockAnterior
-        for (DetalleVenta1 d : detalles) {
-            Producto1 p = d.getProducto();
-            kardexRepository.save(Kardex2.builder()
-                    .tipo(Kardex2.TipoMovimiento.SALIDA_VENTA)
-                    .producto(p)
-                    .cantidad(d.getCantidad())
-                    .stockAnterior(p.getStock() + d.getCantidad())
-                    .stockResultante(p.getStock())
-                    .fechaHora(LocalDateTime.now())
-                    .usuario(vendedor)
-                    .motivo("Venta web: " + comprobante + " | " + pedido.getNumeroPedido())
-                    .venta(ventaGuardada)
-                    .build());
-        }
+        registrarSalidasKardex(detalles, vendedor, ventaGuardada,
+                "Venta web: " + comprobante + " | " + pedido.getNumeroPedido());
 
         return toDTO(ventaGuardada);
     }
@@ -424,11 +375,11 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public VentaResponseDTO completar(Long id) {
-        Venta1 venta = ventaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada con id: " + id));
+        Venta venta = ventaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con id: " + id));
 
         if (venta.getEstado() != EstadoVenta.PENDIENTE) {
-            throw new RuntimeException("Solo se pueden completar ventas en estado PENDIENTE");
+            throw new ReglaDeNegocioException("Solo se pueden completar ventas en estado PENDIENTE");
         }
 
         venta.setEstado(EstadoVenta.COMPLETADA);
@@ -438,26 +389,26 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public VentaResponseDTO anular(Long id) {
-        Venta1 venta = ventaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada con id: " + id));
+        Venta venta = ventaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con id: " + id));
 
         if (venta.getEstado() == EstadoVenta.ANULADA) {
-            throw new RuntimeException("La venta ya se encuentra anulada");
+            throw new ReglaDeNegocioException("La venta ya se encuentra anulada");
         }
 
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Usuario1 usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         // Devolver stock y registrar en Kardex
-        for (DetalleVenta1 detalle : venta.getDetalles()) {
-            Producto1 producto = detalle.getProducto();
+        for (DetalleVenta detalle : venta.getDetalles()) {
+            Producto producto = detalle.getProducto();
             int stockAnterior = producto.getStock();
             producto.setStock(producto.getStock() + detalle.getCantidad());
             productoRepository.save(producto);
 
-            kardexRepository.save(Kardex2.builder()
-                    .tipo(Kardex2.TipoMovimiento.ENTRADA_DEVOLUCION)
+            kardexRepository.save(Kardex.builder()
+                    .tipo(Kardex.TipoMovimiento.ENTRADA_DEVOLUCION)
                     .producto(producto)
                     .cantidad(detalle.getCantidad())
                     .stockAnterior(stockAnterior)
@@ -483,35 +434,48 @@ public class VentaServiceImpl implements VentaService {
     @Transactional(readOnly = true)
     public VentaResponseDTO buscarPorId(Long id) {
         return toDTO(ventaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con id: " + id)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public VentaResponseDTO buscarPorComprobante(String numeroComprobante) {
         return toDTO(ventaRepository.findByNumeroComprobante(numeroComprobante)
-                .orElseThrow(() -> new RuntimeException("Comprobante no encontrado: " + numeroComprobante)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Comprobante no encontrado: " + numeroComprobante)));
     }
 
     private String generarNumeroComprobante(TipoComprobante tipo) {
-        String ultimo = ventaRepository.findUltimoNumeroComprobante(tipo);
-        int siguiente = 1;
-        if (ultimo != null) {
-            siguiente = Integer.parseInt(ultimo.split("-")[1]) + 1;
+        return GeneradorCorrelativo.siguiente(tipo.name(), ventaRepository.findUltimoNumeroComprobante(tipo));
+    }
+
+    /** Registra una salida de Kardex (venta) por cada detalle, usando el stock ya actualizado del producto. */
+    private void registrarSalidasKardex(List<DetalleVenta> detalles, Usuario vendedor, Venta ventaGuardada, String motivo) {
+        for (DetalleVenta detalle : detalles) {
+            Producto producto = detalle.getProducto();
+            kardexRepository.save(Kardex.builder()
+                    .tipo(Kardex.TipoMovimiento.SALIDA_VENTA)
+                    .producto(producto)
+                    .cantidad(detalle.getCantidad())
+                    .stockAnterior(producto.getStock() + detalle.getCantidad())
+                    .stockResultante(producto.getStock())
+                    .fechaHora(LocalDateTime.now())
+                    .usuario(vendedor)
+                    .motivo(motivo)
+                    .venta(ventaGuardada)
+                    .build());
         }
-        return tipo.name() + "-" + String.format("%06d", siguiente);
     }
 
     @Override
-    public VentaResponseDTO toDTO(Venta1 v) {
+    public VentaResponseDTO toDTO(Venta v) {
         List<DetalleVentaResponseDTO> detallesDTO = v.getDetalles().stream() 
                 .map(d-> DetalleVentaResponseDTO.builder()
                         .id(d.getId().longValue())
                         .productoNombre(d.getProducto().getNombre())
                         .productoCodigo(d.getProducto().getCodigo())
                         .productoMarca(d.getProducto().getMarca())
-                        //.productoCantidad(d.getProducto().getCantidad())
-                        //.productoUnidad(d.getProducto().getUnidadMedida())
+                        .productoCantidad(d.getProducto().getCantidad())
+                        .productoUnidad(d.getProducto().getUnidadMedida())
                         .cantidad(d.getCantidad())
                         .precioUnitario(d.getPrecioUnitario())
                         .descuentoPorcentaje(d.getDescuentoPorcentaje())

@@ -14,7 +14,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class DetalleVentaRequestDTO {
-     private Long productoId;
+
+    private Long productoId;
     private Integer cantidad;
 
     // Descuento opcional por línea, por defecto 0

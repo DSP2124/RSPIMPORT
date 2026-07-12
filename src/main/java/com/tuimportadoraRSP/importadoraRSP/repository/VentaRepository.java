@@ -1,8 +1,8 @@
 package com.tuimportadoraRSP.importadoraRSP.repository;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Usuario1;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1;
-import com.tuimportadoraRSP.importadoraRSP.model.Venta1.EstadoVenta;
+import com.tuimportadoraRSP.importadoraRSP.model.Usuario;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta;
+import com.tuimportadoraRSP.importadoraRSP.model.Venta.EstadoVenta;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,35 +14,35 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface VentaRepository extends JpaRepository<Venta1, Long> {
+public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     // Buscar por número de comprobante
-    Optional<Venta1> findByNumeroComprobante(String numeroComprobante);
+    Optional<Venta> findByNumeroComprobante(String numeroComprobante);
 
     // Ventas en un rango de fechas con estado específico (cierre de caja)
-    List<Venta1> findByFechaHoraBetweenAndEstado(
+    List<Venta> findByFechaHoraBetweenAndEstado(
             LocalDateTime inicio,
             LocalDateTime fin,
             EstadoVenta estado
     );
 
     // Ventas por vendedor para control de desempeño
-    List<Venta1> findByVendedor(Usuario1 vendedor);
+    List<Venta> findByVendedor(Usuario vendedor);
 
     // Historial de pedidos de un cliente registrado (tienda web)
-    List<Venta1> findByClienteIdOrderByFechaHoraDesc(Long clienteId);
+    List<Venta> findByClienteIdOrderByFechaHoraDesc(Long clienteId);
 
     // Último número de comprobante para generar el siguiente (BOLETA-000002)
-    @Query("SELECT MAX(v.numeroComprobante) FROM Venta1 v " +
+    @Query("SELECT MAX(v.numeroComprobante) FROM Venta v " +
            "WHERE v.tipoComprobante = :tipo")
     String findUltimoNumeroComprobante(
-            @Param("tipo") Venta1.TipoComprobante tipo
+            @Param("tipo") Venta.TipoComprobante tipo
     );
 
     // ── Dashboard ────────────────────────────────────────────────────────────
 
     // Total vendido en un rango de fechas
-    @Query("SELECT COALESCE(SUM(v.total), 0) FROM Venta1 v " +
+    @Query("SELECT COALESCE(SUM(v.total), 0) FROM Venta v " +
            "WHERE v.fechaHora BETWEEN :inicio AND :fin " +
            "AND v.estado = 'COMPLETADA'")
     BigDecimal sumTotalByFechaHoraBetween(
@@ -51,7 +51,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
     );
 
     // Cantidad de ventas en un rango de fechas
-    @Query("SELECT COUNT(v) FROM Venta1 v " +
+    @Query("SELECT COUNT(v) FROM Venta v " +
            "WHERE v.fechaHora BETWEEN :inicio AND :fin " +
            "AND v.estado = 'COMPLETADA'")
     Long countVentasByFechaHoraBetween(
@@ -66,7 +66,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
     // Usado en ReporteService para el historial mensual
     @Query("SELECT YEAR(v.fechaHora), MONTH(v.fechaHora), " +
            "COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "GROUP BY YEAR(v.fechaHora), MONTH(v.fechaHora) " +
            "ORDER BY YEAR(v.fechaHora) DESC, MONTH(v.fechaHora) DESC")
@@ -75,7 +75,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
     // Detalle de ventas de un mes específico con totales por tipo de comprobante:
     // devuelve [tipoComprobante, cantVentas, totalVendido]
     @Query("SELECT v.tipoComprobante, COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora) = :anio " +
@@ -88,7 +88,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
     // Totales por método de pago en un mes:
     // devuelve [metodoPago, cantVentas, totalVendido]
     @Query("SELECT v.metodoPago, COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora) = :anio " +
@@ -103,7 +103,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
     @Query("SELECT COALESCE(SUM(v.subtotal), 0), " +
            "COALESCE(SUM(v.igv), 0), " +
            "COALESCE(SUM(v.total), 0) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora)  = :anio")
@@ -113,7 +113,7 @@ public interface VentaRepository extends JpaRepository<Venta1, Long> {
 
     // Desglose diario del mes: [dia(int), cantVentas(Long), total(BigDecimal)]
     @Query("SELECT DAY(v.fechaHora), COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora)  = :anio " +

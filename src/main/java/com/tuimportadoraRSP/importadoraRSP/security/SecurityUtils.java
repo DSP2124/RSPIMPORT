@@ -1,6 +1,6 @@
 package com.tuimportadoraRSP.importadoraRSP.security;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Usuario1;
+import com.tuimportadoraRSP.importadoraRSP.model.Usuario;
 import com.tuimportadoraRSP.importadoraRSP.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -14,7 +14,7 @@ public class SecurityUtils {
     private final UsuarioRepository usuarioRepository;
 
     // Obtiene el usuario autenticado actual como entidad
-    public Usuario1 getUsuarioActual() {
+    public Usuario getUsuarioActual() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         return usuarioRepository.findByUsername(username)

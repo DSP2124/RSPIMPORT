@@ -1,8 +1,9 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
 import com.tuimportadoraRSP.importadoraRSP.dto.KardexResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Kardex2;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
+import com.tuimportadoraRSP.importadoraRSP.model.Kardex;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
 import com.tuimportadoraRSP.importadoraRSP.repository.KardexRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.ProductoRepository;
 import com.tuimportadoraRSP.importadoraRSP.service.KardexService;
@@ -23,8 +24,8 @@ public class KardexServiceImpl implements KardexService {
     @Override
     @Transactional(readOnly = true)
     public List<KardexResponseDTO> historialPorProducto(Long productoId) {
-        Producto1 producto = productoRepository.findById(productoId)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + productoId));
+        Producto producto = productoRepository.findById(productoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + productoId));
         return kardexRepository.findByProductoOrderByFechaHoraDesc(producto)
                 .stream().map(this::toDTO).toList();
     }
@@ -32,8 +33,8 @@ public class KardexServiceImpl implements KardexService {
     @Override
     @Transactional(readOnly = true)
     public List<KardexResponseDTO> ultimosMovimientos(Long productoId) {
-        Producto1 producto = productoRepository.findById(productoId)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + productoId));
+        Producto producto = productoRepository.findById(productoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + productoId));
         return kardexRepository.findTop10ByProductoOrderByFechaHoraDesc(producto)
                 .stream().map(this::toDTO).toList();
     }
@@ -45,7 +46,7 @@ public class KardexServiceImpl implements KardexService {
                 .stream().map(this::toDTO).toList();
     }
 
-    private KardexResponseDTO toDTO(Kardex2 k) {
+    private KardexResponseDTO toDTO(Kardex k) {
         String documentoOrigen = null;
         if (k.getVenta() != null) {
             documentoOrigen = k.getVenta().getNumeroComprobante();

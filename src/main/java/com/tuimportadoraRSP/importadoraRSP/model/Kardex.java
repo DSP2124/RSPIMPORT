@@ -26,7 +26,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Kardex2 {
+public class Kardex {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,7 +38,7 @@ public class Kardex2 {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id", nullable = false)
-    private Producto1 producto;
+    private Producto producto;
 
     @Column(nullable = false)
     private Integer cantidad;
@@ -66,7 +66,7 @@ public class Kardex2 {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario1 usuario;
+    private Usuario usuario;
 
     @Column(length = 300)
     private String motivo;
@@ -76,14 +76,14 @@ public class Kardex2 {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venta_id")
-    private Venta1 venta;
+    private Venta venta;
 
     /**
      * Referencia a la orden de compra que originó el movimiento (si aplica)
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "orden_compra_id")
-    private OrdenCompra1 ordenCompra;
+    private OrdenCompra ordenCompra;
 
     public enum TipoMovimiento {
         ENTRADA_COMPRA,       // Llegó mercadería de una OrdenCompra

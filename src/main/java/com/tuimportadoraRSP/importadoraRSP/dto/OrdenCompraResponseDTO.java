@@ -1,4 +1,5 @@
 package com.tuimportadoraRSP.importadoraRSP.dto;
+
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -10,9 +11,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
-
 public class OrdenCompraResponseDTO {
+
     private Long id;
     private String numeroOrden;
     private LocalDateTime fechaEmision;
@@ -34,5 +34,5 @@ public class OrdenCompraResponseDTO {
 
     private String observaciones;
 
-    private List<DetalleCompraResponseDTO> detalles; 
+    private List<DetalleCompraResponseDTO> detalles;
 }

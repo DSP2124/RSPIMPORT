@@ -1,5 +1,6 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
 import com.tuimportadoraRSP.importadoraRSP.dto.ReclamacionRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ReclamacionResponseDTO;
 import com.tuimportadoraRSP.importadoraRSP.model.Reclamacion;
@@ -62,7 +63,7 @@ public class ReclamacionServiceImpl implements ReclamacionService {
     @Transactional
     public ReclamacionResponseDTO atender(Long id) {
         Reclamacion r = reclamacionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Reclamación no encontrada: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Reclamación no encontrada: " + id));
         r.setEstado(EstadoReclamo.ATENDIDO);
         return toDTO(reclamacionRepository.save(r));
     }

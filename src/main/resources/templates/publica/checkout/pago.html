@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{publica/layout :: layout(
-        titulo='Confirmar pago | RSP-IMPORT',
+        titulo='Confirmar pago | Tu RSP_IMPORT',
         paginaActual='',
         contenido=~{::main-content},
         estilosExtra=~{::estilos},
@@ -132,10 +132,10 @@
               Yapea a este número
             </div>
             <div class="yape-number mb-1" id="yapeNumeroDisplay"
-                 th:text="${yapeNumero}">+51 977 968 942</div>
+                 th:text="${yapeNumero}">+51 960566897</div>
             <div style="font-size:.82rem;color:var(--color-text-muted);">
               <i class="bi bi-person-fill me-1" style="color:#6d28d9;"></i>
-              <span th:text="${yapeNombre}">Tu Licorería</span>
+              <span th:text="${yapeNombre}">Tu RSP_IMPORT</span>
             </div>
           </div>
 
@@ -293,7 +293,7 @@
 </th:block>
 <th:block th:fragment="scripts">
 <script th:inline="javascript">
-  const YAPE_NUMERO = /*[[${yapeNumero}]]*/ '+51 977 968 942';
+  const YAPE_NUMERO = /*[[${yapeNumero}]]*/ '+51 960566897';
 
   function selMetodo(m) {
     ['yape','efectivo'].forEach(k => {

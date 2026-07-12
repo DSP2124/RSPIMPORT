@@ -90,9 +90,12 @@
                                     th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required />
                                 <div class="invalid-feedback">La fecha de nacimiento es obligatoria.</div>
 
-
-                               
-
+                                <div id="alertaMenor"
+                                    class="alert alert-warning py-2 mt-2 small d-none border-0 shadow-sm">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    <strong>Atención:</strong> Este cliente es menor de edad. No podrá realizar compras
+                                    de bebidas alcohólicas.
+                                </div>
                             </div>
 
                             <div class="row g-3 mb-3">
@@ -116,7 +119,7 @@
                             <div class="mb-4">
                                 <label class="form-label fw-semibold">Dirección</label>
                                 <input type="text" th:field="*{direccion}" class="form-control"
-                                    placeholder="Av. Revolucion 120, Villa El Salvador" />
+                                    placeholder="Av. Principal 123, Villa El Salvador" />
                             </div>
 
                             <div class="d-flex gap-2 justify-content-end border-top pt-4">
@@ -132,7 +135,12 @@
                     </div>
                 </div>
 
-        
+                <div class="alert alert-info mt-3 border-0 shadow-sm small">
+                    <i class="bi bi-info-circle me-2"></i>
+                    La fecha de nacimiento es estrictamente necesaria para verificar la
+                    <strong>mayoría de edad (18+)</strong> de manera automática al momento de facturar bebidas
+                    restringidas.
+                </div>
             </div>
         </div>
 
@@ -144,7 +152,7 @@
             const inputDoc = document.getElementById('numDoc');
             const helpDoc = document.getElementById('docHelp');
             const fechaNac = document.getElementById('fechaNac');
-           // const alertaMenor = document.getElementById('alertaMenor');
+            const alertaMenor = document.getElementById('alertaMenor');
             const formCliente = document.getElementById('formCliente');
 
             const configDoc = {
@@ -166,13 +174,11 @@
                     }
                 }
             }
-           
 
-            
             function verificarEdad() {
                 const fechaStr = fechaNac.value;
                 if (!fechaStr) {
-                    //alertaMenor.classList.add('d-none');
+                    alertaMenor.classList.add('d-none');
                     return;
                 }
 
@@ -186,9 +192,11 @@
                     edad--;
                 }
 
-                
-            
-                
+                if (edad < 18) {
+                    alertaMenor.classList.remove('d-none');
+                } else {
+                    alertaMenor.classList.add('d-none');
+                }
             }
 
             tipoDoc.addEventListener('change', () => actualizarDocumento(true));

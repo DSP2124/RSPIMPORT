@@ -11,19 +11,19 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class DetalleCompra1 {
-    
- @Id
+public class DetalleCompra {
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "orden_compra_id", nullable = false)
-    private OrdenCompra1 ordenCompra;
+    private OrdenCompra ordenCompra;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "producto_id", nullable = false)
-    private Producto1 producto;
+    private Producto producto;
 
     /**
      * Cantidad solicitada al proveedor

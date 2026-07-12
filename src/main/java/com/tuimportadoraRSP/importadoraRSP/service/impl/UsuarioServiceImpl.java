@@ -1,5 +1,7 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -15,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.UsuarioRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.UsuarioResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Rol1;
-import com.tuimportadoraRSP.importadoraRSP.model.Usuario1;
+import com.tuimportadoraRSP.importadoraRSP.model.Rol;
+import com.tuimportadoraRSP.importadoraRSP.model.Usuario;
 import com.tuimportadoraRSP.importadoraRSP.repository.RolRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.UsuarioRepository;
 import com.tuimportadoraRSP.importadoraRSP.service.UsuarioService;
@@ -35,7 +37,7 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario1 usuario = usuarioRepository.findByUsername(username)
+        Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
 
         if (!usuario.isActivo()) {
@@ -62,24 +64,24 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorId(Long id) {
         return toDTO(usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado con id: " + id)));
     }
 
     @Override
     @Transactional
     public UsuarioResponseDTO crear(UsuarioRequestDTO dto) {
         if (usuarioRepository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("El username ya está en uso: " + dto.getUsername());
+            throw new ReglaDeNegocioException("El username ya está en uso: " + dto.getUsername());
         }
         if (usuarioRepository.existsByCorreo(dto.getCorreo())) {
-            throw new RuntimeException("El correo ya está registrado: " + dto.getCorreo());
+            throw new ReglaDeNegocioException("El correo ya está registrado: " + dto.getCorreo());
         }
-        Set<Rol1> roles = dto.getRolIds().stream()
+        Set<Rol> roles = dto.getRolIds().stream()
                 .map(rolId -> rolRepository.findById(rolId)
-                .orElseThrow(() -> new RuntimeException("Rol no encontrado con id: " + rolId)))
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol no encontrado con id: " + rolId)))
                 .collect(Collectors.toSet());
 
-        Usuario1 usuario = Usuario1.builder()
+        Usuario usuario = Usuario.builder()
                 .username(dto.getUsername())
                 .password(passwordEncoder.encode(dto.getPassword()))
                 .nombreCompleto(dto.getNombreCompleto())
@@ -94,20 +96,20 @@ public class UsuarioServiceImpl implements UsuarioService, UserDetailsService {
     @Override
     @Transactional
     public void desactivar(Long id) {
-        Usuario1 usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado con id: " + id));
         usuario.setActivo(false);
         usuarioRepository.save(usuario);
     }
 
-    private UsuarioResponseDTO toDTO(Usuario1 u) {
+    private UsuarioResponseDTO toDTO(Usuario u) {
         return UsuarioResponseDTO.builder()
                 .id(u.getId())
                 .username(u.getUsername())
                 .nombreCompleto(u.getNombreCompleto())
                 .correo(u.getCorreo())
                 .activo(u.isActivo())
-                .roles(u.getRoles().stream().map(Rol1::getNombre).collect(Collectors.toSet()))
+                .roles(u.getRoles().stream().map(Rol::getNombre).collect(Collectors.toSet()))
                 .build();
     }
 }

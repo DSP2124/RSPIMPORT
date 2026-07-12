@@ -13,12 +13,13 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class DetalleCompraResponseDTO {
-    
+
     private Long id;
     private String productoNombre;
     private String productoCodigo;
     private String productoMarca;
-    
+    private Double productoCantidad;
+    private String productoUnidad;
     private Integer cantidadSolicitada;
     private Integer cantidadRecibida;
     private BigDecimal precioUnitario;
@@ -27,5 +28,4 @@ public class DetalleCompraResponseDTO {
     // Calculado: cantidadSolicitada - cantidadRecibida
     // Útil para mostrar cuánto falta recibir en entregas parciales
     private Integer cantidadPendiente;
-    
 }

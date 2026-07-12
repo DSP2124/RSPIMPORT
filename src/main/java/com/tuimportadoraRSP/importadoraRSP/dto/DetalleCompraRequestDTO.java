@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 public class DetalleCompraRequestDTO {
-    
+
     private Long productoId;
     private Integer cantidadSolicitada;
     private BigDecimal precioUnitario;
@@ -23,5 +23,5 @@ public class DetalleCompraRequestDTO {
     public void setProductoId(Long productoId) {
         this.productoId = productoId;
     }
-    
 }
+

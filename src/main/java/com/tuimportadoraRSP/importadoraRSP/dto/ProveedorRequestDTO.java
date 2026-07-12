@@ -12,7 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class ProveedorRequestDTO {
-    
+
     private Long id;
     private String razonSocial;
     private String ruc;

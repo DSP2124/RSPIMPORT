@@ -1,8 +1,10 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import com.tuimportadoraRSP.importadoraRSP.dto.ProveedorRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ProveedorResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Proveedor1;
+import com.tuimportadoraRSP.importadoraRSP.model.Proveedor;
 import com.tuimportadoraRSP.importadoraRSP.repository.ProveedorRepository;
 import com.tuimportadoraRSP.importadoraRSP.service.ProveedorService;
 import lombok.RequiredArgsConstructor;
@@ -35,16 +37,16 @@ public class ProveedorServiceImpl implements ProveedorService {
     @Transactional(readOnly = true)
     public ProveedorResponseDTO buscarPorId(Long id) {
         return toDTO(proveedorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado con id: " + id)));
     }
 
     @Override
     @Transactional
     public ProveedorResponseDTO crear(ProveedorRequestDTO dto) {
         if (proveedorRepository.existsByRuc(dto.getRuc())) {
-            throw new RuntimeException("Ya existe un proveedor con el RUC: " + dto.getRuc());
+            throw new ReglaDeNegocioException("Ya existe un proveedor con el RUC: " + dto.getRuc());
         }
-        Proveedor1 proveedor = Proveedor1.builder()
+        Proveedor proveedor = Proveedor.builder()
                 .razonSocial(dto.getRazonSocial())
                 .ruc(dto.getRuc())
                 .direccion(dto.getDireccion())
@@ -59,8 +61,8 @@ public class ProveedorServiceImpl implements ProveedorService {
     @Override
     @Transactional
     public ProveedorResponseDTO actualizar(Long id, ProveedorRequestDTO dto) {
-        Proveedor1 proveedor = proveedorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado con id: " + id));
+        Proveedor proveedor = proveedorRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado con id: " + id));
         proveedor.setRazonSocial(dto.getRazonSocial());
         proveedor.setRuc(dto.getRuc());
         proveedor.setDireccion(dto.getDireccion());
@@ -73,12 +75,12 @@ public class ProveedorServiceImpl implements ProveedorService {
     @Override
     @Transactional
     public void desactivar(Long id) {
-        Proveedor1 proveedor = proveedorRepository.findById(id).orElseThrow(() -> new RuntimeException("Proveedor no encontrado con id: " + id));
+        Proveedor proveedor = proveedorRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado con id: " + id));
         proveedor.setActivo(false);
         proveedorRepository.save(proveedor);
     }
 
-    private ProveedorResponseDTO toDTO(Proveedor1 p) {
+    private ProveedorResponseDTO toDTO(Proveedor p) {
         return ProveedorResponseDTO.builder()
                 .id(p.getId())
                 .razonSocial(p.getRazonSocial())

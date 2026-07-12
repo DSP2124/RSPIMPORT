@@ -2,7 +2,7 @@ package com.tuimportadoraRSP.importadoraRSP.service;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.ClienteRequestDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ClienteResponseDTO;
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente;
 
 import java.util.List;
 
@@ -16,6 +16,6 @@ public interface ClienteService {
     ClienteResponseDTO actualizar(Long id, ClienteRequestDTO dto);
 
     // Usado internamente por VentaService
-    Cliente1 obtenerEntidad(Long id);
-    ClienteResponseDTO toDTO(Cliente1 cliente);
+    Cliente obtenerEntidad(Long id);
+    ClienteResponseDTO toDTO(Cliente cliente);
 }

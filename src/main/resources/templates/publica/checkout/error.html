@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{publica/layout :: layout(
-        titulo='Error de pago | RSP-IMPORT',
+        titulo='Error de pago | Tu RSP_IMPORT',
         paginaActual='',
         contenido=~{::main-content},
         estilosExtra=~{::estilos},
@@ -190,7 +190,7 @@
   function abrirCulqi() {
     Culqi.publicKey = CULQI_PK;
     Culqi.settings({
-      title:       'Tu Licorería',
+      title:       'Tu RSP_IMPORT',
       currency:    'PEN',
       description: 'Pedido ' + PEDIDO_NUM,
       amount:      Math.round(TOTAL_S * 100),

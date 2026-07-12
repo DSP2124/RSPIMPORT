@@ -13,7 +13,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class UsuarioResponseDTO {
-    
+
     private Long id;
     private String username;
     private String nombreCompleto;
@@ -21,5 +21,5 @@ public class UsuarioResponseDTO {
     private boolean activo;
 
     // Nombres de los roles: "ROLE_ADMIN", "ROLE_VENDEDOR", etc.
-    private Set<String> roles; 
+    private Set<String> roles;
 }

@@ -12,7 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Proveedor1 {
+public class Proveedor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,7 +35,7 @@ public class Proveedor1 {
 
     @Column(length = 80)
     private String contactoNombre;
-
+    
     @Builder.Default
 
     @Column(nullable = false)
@@ -43,5 +43,5 @@ public class Proveedor1 {
 
     @OneToMany(mappedBy = "proveedor", cascade = CascadeType.ALL)
     @Builder.Default
-    private List<Producto1> productos = new ArrayList<>();
+    private List<Producto> productos = new ArrayList<>();
 }

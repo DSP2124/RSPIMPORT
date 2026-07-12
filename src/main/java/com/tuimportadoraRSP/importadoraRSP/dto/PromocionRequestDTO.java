@@ -31,7 +31,7 @@ public class PromocionRequestDTO {
 
     // Producto vinculado (DESCUENTO_DIRECTO / VOLUMEN)
     private Long productoId;
-    
+
     // Ítems del combo (listas paralelas)
     private List<Long>    comboProductoIds;
     private List<Integer> comboCantidades;

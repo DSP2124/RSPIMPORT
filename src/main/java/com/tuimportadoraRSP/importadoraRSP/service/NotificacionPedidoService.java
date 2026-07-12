@@ -34,7 +34,7 @@ public class NotificacionPedidoService {
     @Value("${app.mail.enabled:false}")
     private boolean mailEnabled;
 
-    @Value("${app.mail.admin:noreply@tulicoreria.com}")
+    @Value("${app.mail.admin:noreply@tuRSP_IMPORT'.com}")
     private String remitente;
 
     /** Correo de confirmación cuando el pago es exitoso o es contra entrega. */
@@ -45,7 +45,7 @@ public class NotificacionPedidoService {
             var helper = new MimeMessageHelper(msg, true, "UTF-8");
             helper.setFrom(remitente);
             helper.setTo(pedido.getEmailCliente());
-            helper.setSubject("✅ Tu pedido " + pedido.getNumeroPedido() + " fue confirmado — Tu Licorería");
+            helper.setSubject("✅ Tu pedido " + pedido.getNumeroPedido() + " fue confirmado — RSP_IMPORT'");
             helper.setText(buildHtmlConfirmacion(pedido), true);
             mailSender.send(msg);
             log.info("Correo de confirmación enviado a {}", pedido.getEmailCliente());
@@ -62,7 +62,7 @@ public class NotificacionPedidoService {
             var helper = new MimeMessageHelper(msg, true, "UTF-8");
             helper.setFrom(remitente);
             helper.setTo(pedido.getEmailCliente());
-            helper.setSubject("⚠️ No pudimos procesar tu pago — Tu Licorería");
+            helper.setSubject("⚠️ No pudimos procesar tu pago — RSP_IMPORT'");
             helper.setText(buildHtmlError(pedido, motivo), true);
             mailSender.send(msg);
         } catch (Exception e) {
@@ -76,7 +76,7 @@ public class NotificacionPedidoService {
         StringBuilder sb = new StringBuilder();
         sb.append("<div style='font-family:DM Sans,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;'>");
         sb.append("<div style='background:linear-gradient(135deg,#0d0d16,#1a1025);padding:2rem;text-align:center;'>");
-        sb.append("<h1 style='color:#c9a227;font-family:serif;margin:0;'>TU LICORERÍA</h1>");
+        sb.append("<h1 style='color:#c9a227;font-family:serif;margin:0;'>RSP_IMPORT'</h1>");
         sb.append("<p style='color:rgba(255,255,255,.7);margin:.5rem 0 0;font-size:.9rem;'>Panel de pedidos</p>");
         sb.append("</div>");
 
@@ -125,7 +125,7 @@ public class NotificacionPedidoService {
         }
 
         sb.append("<div style='background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.3);border-radius:8px;padding:1rem;margin-top:1.5rem;font-size:.85rem;color:#374151;'>");
-        sb.append("⏰ Un representante de Tu Licorería se contactará contigo para coordinar la entrega. ");
+        sb.append("⏰ Un representante de RSP_IMPORT' se contactará contigo para coordinar la entrega. ");
         sb.append("Tiempo estimado: <b>30–60 minutos</b>.");
         sb.append("</div>");
 

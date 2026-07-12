@@ -30,7 +30,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Venta1 {
+public class Venta {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -71,20 +71,20 @@ public class Venta1 {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id")
-    private Cliente1 cliente;
+    private Cliente cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario1 vendedor;
+    private Usuario vendedor;
 
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<DetalleVenta1> detalles = new ArrayList<>();
+    private List<DetalleVenta> detalles = new ArrayList<>();
 
     @Column(length = 300)
     private String observaciones;
 
-        /** Costo de envío (0 si recojo en tienda). */
+    /** Costo de envío (0 si recojo en tienda). */
     @Column(precision = 10, scale = 2)
     private BigDecimal costoEnvio;
 

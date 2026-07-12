@@ -15,8 +15,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OrdenCompra1 {
-    
+public class OrdenCompra {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -61,18 +61,18 @@ public class OrdenCompra1 {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proveedor_id", nullable = false)
-    private Proveedor1 proveedor;
+    private Proveedor proveedor;
 
     /**
      * Usuario que registró la orden
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario1 usuario;
+    private Usuario usuario;
 
     @OneToMany(mappedBy = "ordenCompra", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<DetalleCompra1> detalles = new ArrayList<>();
+    private List<DetalleCompra> detalles = new ArrayList<>();
 
     @Column(length = 300)
     private String observaciones;

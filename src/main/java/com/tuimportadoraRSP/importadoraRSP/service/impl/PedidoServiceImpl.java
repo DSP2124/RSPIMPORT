@@ -1,5 +1,8 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
+import com.tuimportadoraRSP.importadoraRSP.util.GeneradorCorrelativo;
 import com.tuimportadoraRSP.importadoraRSP.dto.DatosEnvioDTO;
 import com.tuimportadoraRSP.importadoraRSP.dto.ItemCarritoDTO;
 import com.tuimportadoraRSP.importadoraRSP.model.*;
@@ -15,6 +18,7 @@ import com.tuimportadoraRSP.importadoraRSP.service.NotificacionPedidoService;
 import com.tuimportadoraRSP.importadoraRSP.service.PedidoService;
 import com.tuimportadoraRSP.importadoraRSP.service.PromocionService;
 import com.tuimportadoraRSP.importadoraRSP.service.VentaService;
+import com.tuimportadoraRSP.importadoraRSP.util.TarifasFiscales;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-//import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -34,7 +38,6 @@ import java.util.stream.Stream;
 public class PedidoServiceImpl implements PedidoService {
 
     private static final Logger log = LoggerFactory.getLogger(PedidoServiceImpl.class);
-    private static final BigDecimal IGV_RATE = new BigDecimal("0.18");
     private static final int MINUTOS_EXPIRACION = 30;
 
     private final PedidoRepository          pedidoRepository;
@@ -54,21 +57,23 @@ public class PedidoServiceImpl implements PedidoService {
                         Map<Long, Integer> combosCarrito,
                         Long clienteWebId, String emailInvitado) {
 
-        if (items == null || items.isEmpty()) {
-            throw new RuntimeException("El carrito está vacío");
-        }
-
         // Expandir combos
         List<ItemCarritoDTO> comboItems = promocionService.expandirCombos(combosCarrito);
-        List<ItemCarritoDTO> todosLosItems =
-                Stream.concat(items.stream(), comboItems.stream()).toList();
+        List<ItemCarritoDTO> todosLosItems = Stream.concat(
+                items != null ? items.stream() : Stream.empty(),
+                comboItems.stream()
+        ).toList();
+
+        if (todosLosItems.isEmpty()) {
+            throw new ReglaDeNegocioException("El carrito está vacío");
+        }
 
         // Validar stock
         for (ItemCarritoDTO it : todosLosItems) {
             if (it.getProductoId() == null) continue;
-            Producto1 prod = productoRepository.findById(it.getProductoId()).orElse(null);
+            Producto prod = productoRepository.findById(it.getProductoId()).orElse(null);
             if (prod != null && prod.getStock() < it.getCantidad()) {
-                throw new RuntimeException(
+                throw new ReglaDeNegocioException(
                     "Stock insuficiente para \"" + it.getNombre() + "\". " +
                     "Disponible: " + prod.getStock() + ", solicitado: " + it.getCantidad());
             }
@@ -79,7 +84,7 @@ public class PedidoServiceImpl implements PedidoService {
                 .map(ItemCarritoDTO::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal igv   = subtotal.multiply(IGV_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal igv   = subtotal.multiply(TarifasFiscales.IGV_RATE).setScale(2, RoundingMode.HALF_UP);
         BigDecimal total = subtotal.add(igv).setScale(2, RoundingMode.HALF_UP);
 
         // Resolver cliente web
@@ -154,6 +159,19 @@ public class PedidoServiceImpl implements PedidoService {
 
         TipoComprobante tc = "FACTURA".equalsIgnoreCase(dto.getTipoComprobante())
                 ? TipoComprobante.FACTURA : TipoComprobante.BOLETA;
+
+        if (tc == TipoComprobante.FACTURA) {
+            String ruc = dto.getRuc() != null ? dto.getRuc().trim() : "";
+            if (!ruc.matches("(10|15|16|17|20)\\d{9}")) {
+                throw new ReglaDeNegocioException(
+                    "El RUC debe tener 11 dígitos y empezar con 10, 15, 16, 17 o 20.");
+            }
+            if (dto.getRazonSocial() == null || dto.getRazonSocial().isBlank()) {
+                throw new ReglaDeNegocioException("La razón social es obligatoria para facturación.");
+            }
+            dto.setRuc(ruc);
+        }
+
         pedido.setTipoComprobante(tc);
         pedido.setRucCliente(dto.getRuc());
         pedido.setRazonSocial(dto.getRazonSocial());
@@ -182,7 +200,7 @@ public class PedidoServiceImpl implements PedidoService {
         try {
             String email = emailPagador != null && !emailPagador.isBlank()
                     ? emailPagador
-                    : (pedido.getEmailCliente() != null ? pedido.getEmailCliente() : "cliente@tulicoreria.com");
+                    : (pedido.getEmailCliente() != null ? pedido.getEmailCliente() : "cliente@tuRSP_IMPORT'.com");
             chargeId = culqiService.cobrar(culqiToken, pedido.getTotal(), email,
                     "Pedido " + pedido.getNumeroPedido());
         } catch (RuntimeException e) {
@@ -248,7 +266,7 @@ public class PedidoServiceImpl implements PedidoService {
     @Transactional(readOnly = true)
     public Pedido buscarPorId(Long pedidoId) {
         return pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado: " + pedidoId));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido no encontrado: " + pedidoId));
     }
 
     // ── Liberar expirados ────────────────────────────────────────────────────
@@ -270,10 +288,10 @@ public class PedidoServiceImpl implements PedidoService {
     private void validarStock(Pedido pedido) {
         for (PedidoItem item : pedido.getItems()) {
             if (item.getProductoId() == null) continue;
-            Producto1 prod = productoRepository.findById(item.getProductoId())
-                    .orElseThrow(() -> new RuntimeException("Producto no encontrado: " + item.getProductoId()));
+            Producto prod = productoRepository.findById(item.getProductoId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado: " + item.getProductoId()));
             if (prod.getStock() < item.getCantidad()) {
-                throw new RuntimeException(
+                throw new ReglaDeNegocioException(
                     "Stock insuficiente para \"" + item.getProductoNombre() + "\". " +
                     "Solo quedan " + prod.getStock() + " unidades.");
             }
@@ -295,20 +313,14 @@ public class PedidoServiceImpl implements PedidoService {
                 && LocalDateTime.now().isAfter(pedido.getExpiraEn())
                 && pedido.getEstado() == EstadoPedido.PENDIENTE_PAGO) {
             cancelar(pedido.getId(), "Expirado por tiempo de pago");
-            throw new RuntimeException("Tu sesión de pago expiró. Vuelve al carrito para intentarlo de nuevo.");
+            throw new ReglaDeNegocioException("Tu sesión de pago expiró. Vuelve al carrito para intentarlo de nuevo.");
         }
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
-            throw new RuntimeException("Este pedido fue cancelado. Regresa al carrito para iniciar uno nuevo.");
+            throw new ReglaDeNegocioException("Este pedido fue cancelado. Regresa al carrito para iniciar uno nuevo.");
         }
     }
 
     private String generarNumero() {
-        String ultimo = pedidoRepository.findUltimoNumeroPedido();
-        int siguiente = 1;
-        if (ultimo != null && ultimo.contains("-")) {
-            try { siguiente = Integer.parseInt(ultimo.split("-")[1]) + 1; }
-            catch (NumberFormatException ignored) {}
-        }
-        return "PED-" + String.format("%06d", siguiente);
+        return GeneradorCorrelativo.siguiente("PED", pedidoRepository.findUltimoNumeroPedido());
     }
 }

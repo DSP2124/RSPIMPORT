@@ -21,7 +21,7 @@ public class ComboItem {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "producto_id", nullable = false)
-    private Producto1 producto;
+    private Producto producto;
 
     @Column(nullable = false)
     private int cantidad;

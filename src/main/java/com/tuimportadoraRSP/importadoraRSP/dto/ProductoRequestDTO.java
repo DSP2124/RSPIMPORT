@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-//import java.time.LocalDate;
+import java.time.LocalDate;
 
 
 @Getter
@@ -18,7 +18,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class ProductoRequestDTO {
-    
+
     // Usado por la vista (productos/formulario.html) para decidir si es edición o creación
     // y construir la URL de submit.
     private Long id;
@@ -30,20 +30,20 @@ public class ProductoRequestDTO {
     private String marca;
     private String paisOrigen;
 
+    /** Cantidad/volumen del producto (ej: 750, 1, 355). Opcional. */
+    private Double cantidad;
 
+    /** Unidad de medida (ej: "ml", "L", "cl", "oz", "und"). Opcional. */
+    private String unidadMedida;
 
-
-
-
-
-
-
+    private BigDecimal gradoAlcohol;
 
     private BigDecimal precioCompra;
     private BigDecimal precioVenta;
     private Integer stock;
     private Integer stockMinimo;
-
+// nuevo
+    private LocalDate fechaVencimiento;
 
     private Long categoriaId;
     private Long proveedorId;
@@ -53,3 +53,5 @@ public class ProductoRequestDTO {
     // Ruta relativa a guardar en BD (ej: "CERVEZA/mi-imagen.jpg")
     private String imagen;
 }
+
+

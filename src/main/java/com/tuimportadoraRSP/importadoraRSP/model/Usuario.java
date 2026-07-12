@@ -14,7 +14,7 @@ import java.util.Set;
 
 @Builder
 
-public class Usuario1 {
+public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,7 +32,7 @@ public class Usuario1 {
     @Column(nullable = false, unique = true, length = 100)
     private String correo;
 
-    
+
     @Builder.Default
     @Column(nullable = false)
     private boolean activo = true;
@@ -44,5 +44,5 @@ public class Usuario1 {
         inverseJoinColumns = @JoinColumn(name = "rol_id")
     )
     @Builder.Default
-    private Set<Rol1> roles = new HashSet<>(); 
+    private Set<Rol> roles = new HashSet<>();
 }

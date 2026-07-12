@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{publica/layout :: layout(
-        titulo='Inicio | RSP-IMPORT',
+        titulo='Inicio | Tu RSP_IMPORT',
         paginaActual='inicio',
         contenido=~{::main-content},
         estilosExtra=~{::estilos},
@@ -25,15 +25,6 @@
         to   { transform: translateX(-50%); }
       }
       .inicio-promo-strip-track:hover { animation-play-state: paused; }
-
-      /* ── Hero visual realzado ────────────────────────────────── */
-      .hero-bottle-float {
-        animation: bottleFloat 4s ease-in-out infinite;
-      }
-      @keyframes bottleFloat {
-        0%, 100% { transform: translateY(0) rotate(-1deg); }
-        50%       { transform: translateY(-14px) rotate(1deg); }
-      }
 
       /* ── Sección heading helpers ─────────────────────────────── */
       .section-label {
@@ -199,8 +190,8 @@
     <div class="container position-relative" style="z-index:1;">
       <div class="row align-items-center gy-5">
 
-        <!-- Texto -->
-        <div class="col-lg-6 col-xl-5 py-4 py-lg-5">
+        <!-- Texto (la imagen de licores ahora es el fondo de la sección) -->
+        <div class="col-lg-7 col-xl-6 py-4 py-lg-5">
 
           <div class="hero-eyebrow">
             <i class="bi bi-stars"></i> Colección 2026 — Licores premium
@@ -241,15 +232,6 @@
             </div>
           </div>
 
-        </div>
-
-        <!-- Imagen decorativa (si existe) -->
-        <div class="col-lg-6 col-xl-7 d-none d-lg-flex justify-content-center align-items-center">
-          <img th:src="@{/images/hero-bottle.png}"
-               th:onerror="this.parentElement.style.display='none'"
-               alt="Licores premium Tu Licorería"
-               class="hero-bottle-float"
-               style="max-height:480px;filter:drop-shadow(0 24px 60px rgba(255,193,7,.18));"/>
         </div>
 
       </div>
@@ -423,7 +405,7 @@
               <h6 class="card-nombre" th:text="${p.nombre}">Nombre del Producto</h6>
 
               <p class="card-marca-vol mb-0"
-                 th:text="${p.marca} + (p.cantidad != null ? ' · ' + (p.cantidad % 1 == 0 ? p.cantidad.intValue() : p.cantidad) + (p.unidadMedida != null ? ' ' + p.unidadMedida : '') : '')">Marca · Vol</p>
+                 th:text="${(p.marca != null ? p.marca : '') + (p.cantidad != null ? ' · ' + (p.cantidad % 1 == 0 ? p.cantidad.intValue() : p.cantidad) + (p.unidadMedida != null ? ' ' + p.unidadMedida : '') : '')}">Marca · Vol</p>
 
               <!-- Precio + botón Ver detalle -->
               <div class="mt-auto pt-3 d-flex justify-content-between align-items-end gap-2">
@@ -654,7 +636,7 @@
            style="font-size:.76rem;color:rgba(255,255,255,.38);">
         <span><i class="bi bi-clock me-1"></i>Lun–Dom 9 am–10 pm</span>
         <span><i class="bi bi-telephone me-1"></i>+51 999 999 999</span>
-        <span><i class="bi bi-envelope me-1"></i>info@licoreria.com</span>
+        <span><i class="bi bi-envelope me-1"></i>info@rsp_import.com</span>
       </div>
     </div>
   </section>

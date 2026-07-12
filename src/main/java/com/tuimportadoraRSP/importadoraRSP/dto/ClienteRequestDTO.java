@@ -1,6 +1,6 @@
 package com.tuimportadoraRSP.importadoraRSP.dto;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1.TipoDocumento;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente.TipoDocumento;
 import lombok.*;
 
 import java.time.LocalDate;

@@ -7,23 +7,23 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra1;
-import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra1.EstadoOrden;
-import com.tuimportadoraRSP.importadoraRSP.model.Proveedor1;
+import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra;
+import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra.EstadoOrden;
+import com.tuimportadoraRSP.importadoraRSP.model.Proveedor;
 
 @Repository
-public interface OrdenCompraRepository extends JpaRepository<OrdenCompra1, Long> {
+public interface OrdenCompraRepository extends JpaRepository<OrdenCompra, Long> {
 
-    Optional<OrdenCompra1> findByNumeroOrden(String numeroOrden);
+    Optional<OrdenCompra> findByNumeroOrden(String numeroOrden);
 
     // Órdenes pendientes de recibir (módulo de almacén)
-    List<OrdenCompra1> findByEstado(EstadoOrden estado);
+    List<OrdenCompra> findByEstado(EstadoOrden estado);
 
     // Historial de compras por proveedor
-    List<OrdenCompra1> findByProveedorOrderByFechaEmisionDesc(Proveedor1 proveedor);
+    List<OrdenCompra> findByProveedorOrderByFechaEmisionDesc(Proveedor proveedor);
 
     // Último número de orden para generar el siguiente (OC-000002)
-    @Query("SELECT MAX(o.numeroOrden) FROM OrdenCompra1 o")
+    @Query("SELECT MAX(o.numeroOrden) FROM OrdenCompra o")
     String findUltimoNumeroOrden();
 
     // Cantidad de órdenes pendientes (para dashboard y alertas)

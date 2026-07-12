@@ -13,8 +13,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Cliente1 {
-    
+public class Cliente {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -51,7 +51,7 @@ public class Cliente1 {
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
     @Builder.Default
-    private List<Venta1> ventas = new ArrayList<>();
+    private List<Venta> ventas = new ArrayList<>();
 
     public enum TipoDocumento {
         DNI, CE, PASAPORTE
@@ -63,6 +63,6 @@ public class Cliente1 {
     public boolean esMayorDeEdad() {
         if (fechaNacimiento == null) return false;
         return LocalDate.now().minusYears(18).isAfter(fechaNacimiento)
-        || LocalDate.now().minusYears(18).isEqual(fechaNacimiento);
+               || LocalDate.now().minusYears(18).isEqual(fechaNacimiento);
     }
 }

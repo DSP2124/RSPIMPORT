@@ -8,23 +8,23 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Categoria1;
-import com.tuimportadoraRSP.importadoraRSP.model.Producto1;
+import com.tuimportadoraRSP.importadoraRSP.model.Categoria;
+import com.tuimportadoraRSP.importadoraRSP.model.Producto;
 
 @Repository
-public interface ProductoRepository extends JpaRepository<Producto1, Long> {
+public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     // Buscar por código de barras en el punto de venta
-    Optional<Producto1> findByCodigo(String codigo);
+    Optional<Producto> findByCodigo(String codigo);
 
     // Solo productos activos para catálogo y ventas
-    List<Producto1> findByActivoTrue();
+    List<Producto> findByActivoTrue();
 
-    // Filtrar por categoría (JUGUETES, ACCESORIO, etc.)
-    List<Producto1> findByCategoriaAndActivoTrue(Categoria1 categoria);
+    // Filtrar por categoría (Whisky, Ron, Cerveza, etc.)
+    List<Producto> findByCategoriaAndActivoTrue(Categoria categoria);
 
     // Buscador en el punto de venta por nombre
-    List<Producto1> findByNombreContainingIgnoreCaseAndActivoTrue(String nombre);
+    List<Producto> findByNombreContainingIgnoreCaseAndActivoTrue(String nombre);
 
     // Verificar duplicado de código al registrar
     boolean existsByCodigo(String codigo);
@@ -32,21 +32,21 @@ public interface ProductoRepository extends JpaRepository<Producto1, Long> {
     // ── Alertas de inventario ────────────────────────────────────────────────
 
     // Productos con stock bajo (stock <= stockMinimo) para alertas en dashboard
-    @Query("SELECT p FROM Producto1 p " +
+    @Query("SELECT p FROM Producto p " +
            "WHERE p.stock <= p.stockMinimo AND p.activo = true")
-    List<Producto1> findProductosConStockBajo();
+    List<Producto> findProductosConStockBajo();
 
     // Productos sin stock para reporte de quiebres
-    @Query("SELECT p FROM Producto1 p " +
+    @Query("SELECT p FROM Producto p " +
            "WHERE p.stock = 0 AND p.activo = true")
-    List<Producto1> findProductosSinStock();
+    List<Producto> findProductosSinStock();
 
     // ── Reporte por Producto ─────────────────────────────────────────────────
 
     // Productos más vendidos en un mes: devuelve [Producto, unidades, ingresos]
     // Usado en ReporteService para el reporte mensual por producto
     @Query("SELECT d.producto, SUM(d.cantidad), SUM(d.subtotal) " +
-           "FROM DetalleVenta1 d JOIN d.venta v " +
+           "FROM DetalleVenta d JOIN d.venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora) = :anio " +
@@ -59,7 +59,7 @@ public interface ProductoRepository extends JpaRepository<Producto1, Long> {
 
     // Productos más vendidos en un rango de fechas libre
     @Query("SELECT d.producto, SUM(d.cantidad), SUM(d.subtotal) " +
-           "FROM DetalleVenta1 d JOIN d.venta v " +
+           "FROM DetalleVenta d JOIN d.venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND v.fechaHora BETWEEN :inicio AND :fin " +
            "GROUP BY d.producto " +

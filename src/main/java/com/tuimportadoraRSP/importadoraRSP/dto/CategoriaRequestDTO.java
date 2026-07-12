@@ -12,9 +12,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class CategoriaRequestDTO {
-    
-        private Long id; // 👈 AGREGAR ESTA LÍNEA EXACTAMENTE AQUÍ
+
+    private Long id; // 👈 AGREGAR ESTA LÍNEA EXACTAMENTE AQUÍ
 
     private String nombre;
-    private String descripcion;   
+    private String descripcion;
 }

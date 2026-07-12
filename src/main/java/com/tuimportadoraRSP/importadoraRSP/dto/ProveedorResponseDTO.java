@@ -1,6 +1,5 @@
 package com.tuimportadoraRSP.importadoraRSP.dto;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,9 +10,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
-
 public class ProveedorResponseDTO {
+
     private Long id;
     private String razonSocial;
     private String ruc;
@@ -25,5 +23,4 @@ public class ProveedorResponseDTO {
 
     // Cantidad de órdenes de compra realizadas a este proveedor
     private int totalOrdenes;
-    
 }

@@ -6,16 +6,16 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Proveedor1;
+import com.tuimportadoraRSP.importadoraRSP.model.Proveedor;
 
 @Repository
-public interface ProveedorRepository extends JpaRepository<Proveedor1, Long> {
+public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
 
     // Solo proveedores activos para el formulario de orden de compra
-    List<Proveedor1> findByActivoTrue();
+    List<Proveedor> findByActivoTrue();
 
     // Buscar por RUC para evitar duplicados al registrar
-    Optional<Proveedor1> findByRuc(String ruc);
+    Optional<Proveedor> findByRuc(String ruc);
 
     boolean existsByRuc(String ruc);
 }

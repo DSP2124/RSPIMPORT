@@ -9,7 +9,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class UsuarioRequestDTO {
-    
+
     private String username;
     private String password;
     private String nombreCompleto;

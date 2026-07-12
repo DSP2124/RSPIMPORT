@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-//import java.time.LocalDate;
+import java.time.LocalDate;
 
 
 @Getter
@@ -16,23 +16,23 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class ProductoResponseDTO {
-    
+
     private Long id;
     private String nombre;
     private String codigo;
     private String descripcion; // 👈 ¡AÑADE ESTA LÍNEA AQUÍ!
     private String marca;
     private String paisOrigen;
-    
-
-
+    private Double cantidad;
+    private String unidadMedida;
+    private BigDecimal gradoAlcohol;
     private BigDecimal precision;
     private BigDecimal precioCompra;
     private BigDecimal precioVenta;
     private Integer stock;
     private Integer stockMinimo;
     
-   
+    private LocalDate fechaVencimiento;
 
     private boolean activo;
 

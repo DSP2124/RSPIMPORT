@@ -1,7 +1,7 @@
 package com.tuimportadoraRSP.importadoraRSP.Controller;
 
 import com.tuimportadoraRSP.importadoraRSP.dto.PromocionRequestDTO;
-//import com.tuimportadoraRSP.importadoraRSP.service.CategoriaService;
+import com.tuimportadoraRSP.importadoraRSP.service.CategoriaService;
 import com.tuimportadoraRSP.importadoraRSP.service.ProductoService;
 import com.tuimportadoraRSP.importadoraRSP.service.PromocionService;
 import lombok.RequiredArgsConstructor;

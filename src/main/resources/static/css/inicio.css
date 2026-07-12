@@ -1,9 +1,9 @@
-/* ── Variables de Color de la Licorería ── */
+/* ── Variables de Color de la RSP_IMPORT ── */
 :root {
-    --licoreria-dark: #111111;
-    --licoreria-gray-dark: #1a1a1a;
-    --licoreria-gold: #ffc107;
-    --licoreria-gold-hover: #e0a800;
+    --rsp_import-dark: #111111;
+    --rsp_import-gray-dark: #1a1a1a;
+    --rsp_import-gold: #ffc107;
+    --rsp_import-gold-hover: #e0a800;
     --text-muted: #a0a0a0;
 }
 
@@ -22,7 +22,7 @@
 /* Badge de Nueva Temporada */
 .badge-season {
     background: rgba(255, 193, 7, 0.15);
-    color: var(--licoreria-gold);
+    color: var(--rsp_import-gold);
     border: 1px solid rgba(255, 193, 7, 0.3);
     padding: 8px 16px;
     border-radius: 50px;
@@ -52,8 +52,8 @@
 }
 
 .hero-title-highlight {
-    color: var(--licoreria-gold);
-    background: linear-gradient(to right, var(--licoreria-gold), #fff3cd);
+    color: var(--rsp_import-gold);
+    background: linear-gradient(to right, var(--rsp_import-gold), #fff3cd);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 800;
@@ -61,8 +61,8 @@
 
 /* Botones del Hero */
 .btn-gold {
-    background-color: var(--licoreria-gold);
-    color: var(--licoreria-dark) !important;
+    background-color: var(--rsp_import-gold);
+    color: var(--rsp_import-dark) !important;
     font-weight: 600;
     padding: 12px 30px;
     border-radius: 8px;
@@ -72,7 +72,7 @@
 }
 
 .btn-gold:hover {
-    background-color: var(--licoreria-gold-hover);
+    background-color: var(--rsp_import-gold-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
 }
@@ -95,7 +95,7 @@
 
 /* ── Features (Iconos de confianza) ── */
 .features-bar {
-    background-color: var(--licoreria-gray-dark);
+    background-color: var(--rsp_import-gray-dark);
     padding: 30px 0;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -110,7 +110,7 @@
 
 .feature-icon-wrapper {
     background: rgba(255, 193, 7, 0.1);
-    color: var(--licoreria-gold);
+    color: var(--rsp_import-gold);
     width: 50px;
     height: 50px;
     display: flex;
@@ -141,7 +141,7 @@
 
 .section-title {
     font-weight: 700;
-    color: var(--licoreria-dark);
+    color: var(--rsp_import-dark);
     position: relative;
 }
 
@@ -150,13 +150,13 @@
     display: block;
     width: 50px;
     height: 3px;
-    background-color: var(--licoreria-gold);
+    background-color: var(--rsp_import-gold);
     margin-top: 10px;
 }
 
 /* Filtros/Categorías */
 .filter-container {
-    background-color: var(--licoreria-dark);
+    background-color: var(--rsp_import-dark);
     padding: 15px 0;
 }
 
@@ -169,8 +169,8 @@
 }
 
 .btn-filter.active, .btn-filter:hover {
-    background-color: var(--licoreria-gold);
-    border-color: var(--licoreria-gold);
-    color: var(--licoreria-dark);
+    background-color: var(--rsp_import-gold);
+    border-color: var(--rsp_import-gold);
+    color: var(--rsp_import-dark);
     font-weight: 600;
 }

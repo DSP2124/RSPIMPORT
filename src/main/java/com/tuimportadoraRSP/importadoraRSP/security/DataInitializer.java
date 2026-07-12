@@ -1,7 +1,7 @@
 package com.tuimportadoraRSP.importadoraRSP.security;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Rol1;
-import com.tuimportadoraRSP.importadoraRSP.model.Usuario1;
+import com.tuimportadoraRSP.importadoraRSP.model.Rol;
+import com.tuimportadoraRSP.importadoraRSP.model.Usuario;
 import com.tuimportadoraRSP.importadoraRSP.repository.RolRepository;
 import com.tuimportadoraRSP.importadoraRSP.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private void crearRolSiNoExiste(String nombre, String descripcion) {
         if (!rolRepository.existsByNombre(nombre)) {
-            rolRepository.save(Rol1.builder()
+            rolRepository.save(Rol.builder()
                     .nombre(nombre)
                     .descripcion(descripcion)
                     .build());
@@ -51,14 +51,14 @@ public class DataInitializer implements CommandLineRunner {
     // ── Crea el usuario admin por defecto si no existe ───────────────────────
     private void crearAdminPorDefecto() {
         if (!usuarioRepository.existsByUsername("admin")) {
-            Rol1 rolAdmin = rolRepository.findByNombre("ROLE_ADMIN")
+            Rol rolAdmin = rolRepository.findByNombre("ROLE_ADMIN")
                     .orElseThrow(() -> new RuntimeException("Rol ADMIN no encontrado"));
 
-            Usuario1 admin = Usuario1.builder()
+            Usuario admin = Usuario.builder()
                     .username("admin")
                     .password(passwordEncoder.encode("admin123"))
                     .nombreCompleto("Administrador")
-                    .correo("admin@licoreria.com")
+                    .correo("admin@RSP_IMPORT'.com")
                     .activo(true)
                     .roles(Set.of(rolAdmin))
                     .build();
@@ -75,14 +75,14 @@ public class DataInitializer implements CommandLineRunner {
     @SuppressWarnings("unused")
     private void crearUsuarioTiendaOnline() {
         if (!usuarioRepository.existsByUsername("tienda_online")) {
-            Rol1 rolVendedor = rolRepository.findByNombre("ROLE_VENDEDOR")
+            Rol rolVendedor = rolRepository.findByNombre("ROLE_VENDEDOR")
                     .orElseThrow(() -> new RuntimeException("Rol VENDEDOR no encontrado"));
 
-            Usuario1 sistema = Usuario1.builder()
+            Usuario sistema = Usuario.builder()
                     .username("tienda_online")
                     .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
                     .nombreCompleto("Tienda Online")
-                    .correo("tienda@licoreria.com")
+                    .correo("tienda@RSP_IMPORT'.com")
                     .activo(true)
                     .roles(Set.of(rolVendedor))
                     .build();

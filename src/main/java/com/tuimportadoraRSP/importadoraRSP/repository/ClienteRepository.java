@@ -1,6 +1,6 @@
 package com.tuimportadoraRSP.importadoraRSP.repository;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,13 +10,13 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ClienteRepository extends JpaRepository<Cliente1, Long> {
+public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     // Buscar por número de documento en el punto de venta
-    Optional<Cliente1> findByNumeroDocumento(String numeroDocumento);
+    Optional<Cliente> findByNumeroDocumento(String numeroDocumento);
 
     // Buscador por nombre o apellido
-    List<Cliente1> findByNombreContainingIgnoreCaseOrApellidoContainingIgnoreCase(
+    List<Cliente> findByNombreContainingIgnoreCaseOrApellidoContainingIgnoreCase(
             String nombre, String apellido
     );
 
@@ -27,7 +27,7 @@ public interface ClienteRepository extends JpaRepository<Cliente1, Long> {
     // Clientes con más compras en un mes: devuelve [Cliente, cantVentas, totalGastado]
     // Usado en ReporteService para el reporte mensual por cliente
     @Query("SELECT v.cliente, COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND MONTH(v.fechaHora) = :mes " +
            "AND YEAR(v.fechaHora) = :anio " +
@@ -41,7 +41,7 @@ public interface ClienteRepository extends JpaRepository<Cliente1, Long> {
 
     // Clientes con más compras en un rango de fechas libre
     @Query("SELECT v.cliente, COUNT(v), SUM(v.total) " +
-           "FROM Venta1 v " +
+           "FROM Venta v " +
            "WHERE v.estado = 'COMPLETADA' " +
            "AND v.fechaHora BETWEEN :inicio AND :fin " +
            "AND v.cliente IS NOT NULL " +

@@ -2,7 +2,7 @@ package com.tuimportadoraRSP.importadoraRSP.dto;
 
 import java.time.LocalDate;
 
-import com.tuimportadoraRSP.importadoraRSP.model.Cliente1.TipoDocumento;
+import com.tuimportadoraRSP.importadoraRSP.model.Cliente.TipoDocumento;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class ClienteResponseDTO {
-    
+
     private Long id;
     private String nombre;
     private String apellido;

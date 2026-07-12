@@ -1,10 +1,14 @@
 package com.tuimportadoraRSP.importadoraRSP.service.impl;
 
+import com.tuimportadoraRSP.importadoraRSP.exception.RecursoNoEncontradoException;
+import com.tuimportadoraRSP.importadoraRSP.exception.ReglaDeNegocioException;
 import com.tuimportadoraRSP.importadoraRSP.dto.*;
 import com.tuimportadoraRSP.importadoraRSP.model.*;
-import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra1.EstadoOrden;
+import com.tuimportadoraRSP.importadoraRSP.model.OrdenCompra.EstadoOrden;
 import com.tuimportadoraRSP.importadoraRSP.repository.*;
 import com.tuimportadoraRSP.importadoraRSP.service.OrdenCompraService;
+import com.tuimportadoraRSP.importadoraRSP.util.GeneradorCorrelativo;
+import com.tuimportadoraRSP.importadoraRSP.util.TarifasFiscales;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -27,31 +31,29 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
     private final UsuarioRepository usuarioRepository;
     private final KardexRepository kardexRepository;
 
-    private static final BigDecimal IGV = new BigDecimal("0.18");
-
     @Override
     @Transactional
     public OrdenCompraResponseDTO crear(OrdenCompraRequestDTO dto) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Usuario1 usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        Proveedor1 proveedor = proveedorRepository.findById(dto.getProveedorId())
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
+        Proveedor proveedor = proveedorRepository.findById(dto.getProveedorId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado"));
 
-        List<DetalleCompra1> detalles = new ArrayList<>();
+        List<DetalleCompra> detalles = new ArrayList<>();
         BigDecimal subtotalOrden = BigDecimal.ZERO;
 
         for (DetalleCompraRequestDTO detalleDTO : dto.getDetalles()) {
-            Producto1 producto = productoRepository.findById(detalleDTO.getProductoId())
-                    .orElseThrow(() -> new RuntimeException(
+            Producto producto = productoRepository.findById(detalleDTO.getProductoId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Producto no encontrado con id: " + detalleDTO.getProductoId()));
 
             BigDecimal subtotalDetalle = detalleDTO.getPrecioUnitario()
                     .multiply(BigDecimal.valueOf(detalleDTO.getCantidadSolicitada()))
                     .setScale(2, RoundingMode.HALF_UP);
 
-            detalles.add(DetalleCompra1.builder()
+            detalles.add(DetalleCompra.builder()
                     .producto(producto)
                     .cantidadSolicitada(detalleDTO.getCantidadSolicitada())
                     .cantidadRecibida(0)
@@ -62,10 +64,10 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
             subtotalOrden = subtotalOrden.add(subtotalDetalle);
         }
 
-        BigDecimal igvOrden   = subtotalOrden.multiply(IGV).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal igvOrden   = subtotalOrden.multiply(TarifasFiscales.IGV_RATE).setScale(2, RoundingMode.HALF_UP);
         BigDecimal totalOrden = subtotalOrden.add(igvOrden).setScale(2, RoundingMode.HALF_UP);
 
-        OrdenCompra1 orden = OrdenCompra1.builder()
+        OrdenCompra orden = OrdenCompra.builder()
                 .numeroOrden(generarNumeroOrden())
                 .fechaEmision(LocalDateTime.now())
                 .fechaEntregaEstimada(dto.getFechaEntregaEstimada())
@@ -78,7 +80,7 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
                 .observaciones(dto.getObservaciones())
                 .build();
 
-        for (DetalleCompra1 detalle : detalles) {
+        for (DetalleCompra detalle : detalles) {
             detalle.setOrdenCompra(orden);
             orden.getDetalles().add(detalle);
         }
@@ -89,29 +91,29 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
     @Override
     @Transactional
     public OrdenCompraResponseDTO recibirMercaderia(Long id, String comprobanteProveedor) {
-        OrdenCompra1 orden = ordenCompraRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Orden no encontrada con id: " + id));
+        OrdenCompra orden = ordenCompraRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Orden no encontrada con id: " + id));
 
         if (orden.getEstado() == EstadoOrden.RECIBIDA) {
-            throw new RuntimeException("La orden ya fue recibida anteriormente");
+            throw new ReglaDeNegocioException("La orden ya fue recibida anteriormente");
         }
         if (orden.getEstado() == EstadoOrden.ANULADA) {
-            throw new RuntimeException("No se puede recibir una orden anulada");
+            throw new ReglaDeNegocioException("No se puede recibir una orden anulada");
         }
 
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Usuario1 usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        for (DetalleCompra1 detalle : orden.getDetalles()) {
-            Producto1 producto = detalle.getProducto();
+        for (DetalleCompra detalle : orden.getDetalles()) {
+            Producto producto = detalle.getProducto();
             int stockAnterior = producto.getStock();
             detalle.setCantidadRecibida(detalle.getCantidadSolicitada());
             producto.setStock(producto.getStock() + detalle.getCantidadSolicitada());
             productoRepository.save(producto);
 
-            kardexRepository.save(Kardex2.builder()
-                    .tipo(Kardex2.TipoMovimiento.ENTRADA_COMPRA)
+            kardexRepository.save(Kardex.builder()
+                    .tipo(Kardex.TipoMovimiento.ENTRADA_COMPRA)
                     .producto(producto)
                     .cantidad(detalle.getCantidadSolicitada())
                     .stockAnterior(stockAnterior)
@@ -133,10 +135,10 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
     @Override
     @Transactional
     public OrdenCompraResponseDTO anular(Long id) {
-        OrdenCompra1 orden = ordenCompraRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Orden no encontrada con id: " + id));
+        OrdenCompra orden = ordenCompraRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Orden no encontrada con id: " + id));
         if (orden.getEstado() != EstadoOrden.PENDIENTE) {
-            throw new RuntimeException(
+            throw new ReglaDeNegocioException(
                 "Solo se pueden anular órdenes PENDIENTES. Estado actual: " + orden.getEstado());
         }
         orden.setEstado(EstadoOrden.ANULADA);
@@ -160,25 +162,22 @@ public class OrdenCompraServiceImpl implements OrdenCompraService {
     @Transactional(readOnly = true)
     public OrdenCompraResponseDTO buscarPorId(Long id) {
         return toDTO(ordenCompraRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Orden no encontrada con id: " + id)));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Orden no encontrada con id: " + id)));
     }
 
     private String generarNumeroOrden() {
-        String ultimo = ordenCompraRepository.findUltimoNumeroOrden();
-        int siguiente = ultimo != null
-                ? Integer.parseInt(ultimo.split("-")[1]) + 1 : 1;
-        return "OC-" + String.format("%06d", siguiente);
+        return GeneradorCorrelativo.siguiente("OC", ordenCompraRepository.findUltimoNumeroOrden());
     }
 
-    private OrdenCompraResponseDTO toDTO(OrdenCompra1 o) {
+    private OrdenCompraResponseDTO toDTO(OrdenCompra o) {
         List<DetalleCompraResponseDTO> detallesDTO = o.getDetalles().stream()
                 .map(d -> DetalleCompraResponseDTO.builder()
                         .id(d.getId())
                         .productoNombre(d.getProducto().getNombre())
                         .productoCodigo(d.getProducto().getCodigo())
                         .productoMarca(d.getProducto().getMarca())
-                       
-                        
+                        .productoCantidad(d.getProducto().getCantidad())
+                        .productoUnidad(d.getProducto().getUnidadMedida())
                         .cantidadSolicitada(d.getCantidadSolicitada())
                         .cantidadRecibida(d.getCantidadRecibida())
                         .cantidadPendiente(d.getCantidadSolicitada() - d.getCantidadRecibida())

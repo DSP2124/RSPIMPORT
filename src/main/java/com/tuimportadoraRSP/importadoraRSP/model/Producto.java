@@ -6,7 +6,7 @@ import lombok.*;
 import java.math.BigDecimal;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-//import java.time.LocalDate;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "productos")
@@ -15,10 +15,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
-
-public class Producto1 {
-    
+public class Producto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,10 +33,7 @@ public class Producto1 {
     @Column(length = 300)
     private String descripcion;
 
-    /**
-     * 🔄 CORREGIDO: Se eliminó el campo 'rutaImagen' duplicado. Aquí se guarda
-     * la ruta relativa exacta (Ej: "RON/uuid.jpg").
-     */
+    /** Ruta relativa de la imagen (ej: "RON/uuid.jpg"), resuelta contra app.imagenes.ruta. */
     @Column(length = 255)
     private String imagen;
 
@@ -55,6 +49,26 @@ public class Producto1 {
     @Column(length = 80)
     private String paisOrigen;
 
+    /**
+     * Cantidad/volumen del producto (ej: 750, 1, 355).
+     * Se interpreta junto con unidadMedida. Opcional para productos sin volumen definido.
+     */
+    @Column(nullable = true)
+    private Double cantidad;
+
+    /**
+     * Unidad de medida asociada a cantidad (ej: "ml", "L", "cl", "oz", "und").
+     * Opcional — null para productos sin unidad de medida.
+     */
+    @Column(nullable = true, length = 20)
+    private String unidadMedida;
+
+    /**
+     * Grado alcohólico en porcentaje: 0.0 para bebidas sin alcohol.
+     * Opcional — puede ser null para productos sin alcohol (ej: cigarros).
+     */
+    @Column(nullable = true, precision = 5, scale = 2)
+    private BigDecimal gradoAlcohol;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precioCompra;
@@ -74,7 +88,11 @@ public class Producto1 {
     @Column(nullable = false)
     private Integer stockMinimo;
 
-   
+    /**
+ * Fecha de vencimiento del producto
+ */
+    @Column(name = "fecha_vencimiento")
+    private LocalDate fechaVencimiento;
 
     @Builder.Default
 
@@ -84,10 +102,9 @@ public class Producto1 {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")
     @JsonBackReference
-    private Categoria1 categoria;
+    private Categoria categoria;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proveedor_id")
-    private Proveedor1 proveedor;
-
+    private Proveedor proveedor;
 }

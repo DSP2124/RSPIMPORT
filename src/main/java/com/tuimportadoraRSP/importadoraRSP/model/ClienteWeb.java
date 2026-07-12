@@ -47,7 +47,7 @@ public class ClienteWeb {
     /** Referencia al cliente de negocio para vincular ventas del carrito */
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id")
-    private Cliente1 cliente;
+    private Cliente cliente;
 
     @OneToMany(mappedBy = "clienteWeb", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
